@@ -1,0 +1,6 @@
+# Synthesis and degradation
+-> A; ks
+A -> ; kd
+A = 0
+ks = 10
+kd = 0.1

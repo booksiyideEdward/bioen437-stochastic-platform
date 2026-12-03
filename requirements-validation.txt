@@ -1,0 +1,6 @@
+tellurium==2.2.11.2
+# Pin the translator and stochastic reference engine used in the load test.
+antimony==3.3.0
+libroadrunner==2.10.0
+# Tellurium imports six at startup but omits it from its package metadata.
+six==1.17.0

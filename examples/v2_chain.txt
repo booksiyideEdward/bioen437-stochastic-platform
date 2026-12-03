@@ -1,0 +1,9 @@
+# Synthesis, conversion and degradation
+-> A; ks
+A -> B; k1
+B -> ; k2
+A = 0
+B = 0
+ks = 2
+k1 = 0.2
+k2 = 0.1
