@@ -30,20 +30,21 @@ def test_z_scores_exclude_time_zero_and_detect_bias_and_undefined_points():
 
 @pytest.mark.parametrize(("name", "filename"), [("v2", "v2_chain"), ("v2b", "section2_example")])
 def test_reference_bundle_and_sidecar_agree(name, filename):
+    folder = REFERENCE / "exploratory"
     model = _model(filename)
-    assert (REFERENCE / f"{name}.ant").read_bytes() == to_antimony(model).encode("utf-8")
-    content = (REFERENCE / f"{name}.npz").read_bytes()
+    assert (folder / f"{name}.ant").read_bytes() == to_antimony(model).encode("utf-8")
+    content = (folder / f"{name}.npz").read_bytes()
     metadata, samples = _read_reference(name, BytesIO(content), model, load_samples=True)
-    assert metadata == json.loads((REFERENCE / f"{name}.json").read_text())
+    assert metadata == json.loads((folder / f"{name}.json").read_text())
     assert samples.shape[0] == len(set(metadata["seeds"])) == 500
-    grid_csv = np.genfromtxt(REFERENCE / f"{name}.csv", names=True, delimiter=",")
+    grid_csv = np.genfromtxt(folder / f"{name}.csv", names=True, delimiter=",")
     for col, species in enumerate(metadata["species"]):
         np.testing.assert_allclose(grid_csv[species + "_mean"], samples[:, :, col].mean(axis=0))
         np.testing.assert_allclose(grid_csv[species + "_sd"], samples[:, :, col].std(axis=0, ddof=1))
 
 
 def test_reference_upload_checks_model_and_rewinds_stream():
-    upload = BytesIO((REFERENCE / "v2.npz").read_bytes())
+    upload = BytesIO((REFERENCE / "exploratory" / "v2.npz").read_bytes())
     assert reference_info("v2", upload) == reference_info("v2", upload)
     with pytest.raises(ValueError, match="differ from this check"):
         reference_info("v2b", upload)

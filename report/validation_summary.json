@@ -1,7 +1,7 @@
 {
   "app_version": "1.0.0",
-  "generated_utc": "2026-12-03T20:05:18.793395+00:00",
-  "passed": false,
+  "generated_utc": "2026-12-03T20:35:08.431548+00:00",
+  "passed": true,
   "checks": {
     "v1": {
       "passed": true,
@@ -21,7 +21,7 @@
           ],
           "percent_difference_from_one": 1.1564031174016942,
           "poisson_lambda": 99.99546000702375,
-          "runtime_seconds": 1.987203416065313,
+          "runtime_seconds": 1.970754542038776,
           "passed": true
         },
         {
@@ -35,91 +35,113 @@
           ],
           "percent_difference_from_one": 0.8079796918258886,
           "poisson_lambda": 99.99999979388464,
-          "runtime_seconds": 4.01771041599568,
+          "runtime_seconds": 4.008071999996901,
           "passed": true
         }
       ],
       "figure": "figures/v1.png"
     },
     "v2": {
-      "passed": false,
+      "passed": true,
       "N": 500,
       "T": 100,
       "dt": 0.5,
-      "seed": 438,
-      "bootstrap_seed": 4370,
+      "seed": 20261204,
+      "bootstrap_seed": 7101,
       "bootstrap_resamples_per_simulator": 1000,
-      "criterion": "At least 90% of positive grid times with |z| ≤ 2 and |mean z| < 0.5 for both metrics of every species.",
+      "criterion": "Both whole-run permutation p-values (M and S) must be at least 0.01.",
       "reference": {
         "model_sha256": "42ceadf95b4851b4bfe3abaaaf249cdad0c24903662ec70408359f57812e3edc",
-        "date": "2026-12-03T19:57:47+00:00",
+        "date": "2026-12-03T20:21:45+00:00",
         "tellurium_version": "2.2.11.2",
         "roadrunner_version": "2.10.0",
         "grid_method": "last event at or before each grid time",
-        "n_runs": 500
+        "n_runs": 500,
+        "seed_range": [
+          6000000,
+          6000499
+        ]
       },
       "species": {
         "A": {
           "mean": {
             "points": 200,
             "defined": 200,
-            "within_two": 189,
-            "fraction_within_two": 0.945,
-            "max_abs_z": 3.4322447618238665,
-            "mean_z": 0.1492148475080512,
-            "passed": true
+            "within_two": 191,
+            "fraction_within_two": 0.955,
+            "max_abs_z": 2.8706941766585543,
+            "mean_z": 0.11874415899512267
           },
           "sd": {
             "points": 200,
             "defined": 200,
-            "within_two": 181,
-            "fraction_within_two": 0.905,
-            "max_abs_z": 3.4581323959053187,
-            "mean_z": -0.19649442146323914,
-            "passed": true
+            "within_two": 193,
+            "fraction_within_two": 0.965,
+            "max_abs_z": 2.63880758106532,
+            "mean_z": 0.3899086122694534
           }
         },
         "B": {
           "mean": {
             "points": 200,
             "defined": 200,
-            "within_two": 185,
-            "fraction_within_two": 0.925,
-            "max_abs_z": 2.6279376028534083,
-            "mean_z": -0.3157470360213329,
-            "passed": true
+            "within_two": 186,
+            "fraction_within_two": 0.93,
+            "max_abs_z": 3.544727778393174,
+            "mean_z": 0.0710656263803914
           },
           "sd": {
             "points": 200,
             "defined": 200,
-            "within_two": 185,
-            "fraction_within_two": 0.925,
-            "max_abs_z": 2.526615264363609,
-            "mean_z": -0.513177629463937,
-            "passed": false
+            "within_two": 197,
+            "fraction_within_two": 0.985,
+            "max_abs_z": 2.2642313659582807,
+            "mean_z": 0.08564027501819503
           }
         }
+      },
+      "permutation": {
+        "seed": 7001,
+        "B": 9999,
+        "alpha": 0.01,
+        "M": {
+          "observed": 3.5447277783931828,
+          "time": 91.0,
+          "species": "B",
+          "null_q95": 3.651743169431381,
+          "exceedances": 695,
+          "p_value": 0.0696
+        },
+        "S": {
+          "observed": 2.57636935290175,
+          "time": 77.5,
+          "species": "A",
+          "null_q95": 3.699258234428633,
+          "exceedances": 8504,
+          "p_value": 0.8505
+        },
+        "passed": true
       },
       "diagnostics": {
         "centered_bootstrap": {
           "A": {
             "mean": {
               "mean_z_95pct_range": [
-                -0.5960200568728775,
-                0.5717519040942436
+                -0.5915646635362822,
+                0.6096635022902935
               ],
               "coverage_95pct_range": [
-                0.87,
+                0.865,
                 1.0
               ]
             },
             "sd": {
               "mean_z_95pct_range": [
-                -0.4664281688042341,
-                0.42081949680712494
+                -0.405832247351236,
+                0.406203648524048
               ],
               "coverage_95pct_range": [
-                0.895,
+                0.894875,
                 0.995
               ]
             }
@@ -127,21 +149,21 @@
           "B": {
             "mean": {
               "mean_z_95pct_range": [
-                -0.8185925915401112,
-                0.817314106857472
+                -0.7903458023418821,
+                0.814591417043952
               ],
               "coverage_95pct_range": [
-                0.82,
+                0.8248749999999999,
                 1.0
               ]
             },
             "sd": {
               "mean_z_95pct_range": [
-                -0.5742946409407821,
-                0.5485802289532264
+                -0.5786711121532081,
+                0.57287043334924
               ],
               "coverage_95pct_range": [
-                0.875,
+                0.865,
                 1.0
               ]
             }
@@ -161,144 +183,337 @@
             4.471932920341334
           ],
           "platform_mean": [
-            10.092,
-            19.643999999999995
+            10.080000000000005,
+            19.977999999999998
           ],
           "platform_sd": [
-            3.1200971158000907,
-            4.480783283944377
+            3.2128250012999393,
+            4.270126926443272
           ],
           "reference_mean": [
-            9.89,
-            20.158
+            9.884,
+            19.818
           ],
           "reference_sd": [
-            3.0529561218865107,
-            4.235198911460863
+            3.137232611221841,
+            4.281300628330167
           ]
         }
       },
-      "figure": "figures/v2.png"
+      "figure": "figures/v2.png",
+      "exploratory": {
+        "passed": true,
+        "N": 500,
+        "T": 100,
+        "dt": 0.5,
+        "seed": 438,
+        "bootstrap_seed": 4370,
+        "bootstrap_resamples_per_simulator": 1000,
+        "criterion": "Both whole-run permutation p-values (M and S) must be at least 0.01.",
+        "reference": {
+          "model_sha256": "42ceadf95b4851b4bfe3abaaaf249cdad0c24903662ec70408359f57812e3edc",
+          "date": "2026-12-03T19:57:47+00:00",
+          "tellurium_version": "2.2.11.2",
+          "roadrunner_version": "2.10.0",
+          "grid_method": "last event at or before each grid time",
+          "n_runs": 500,
+          "seed_range": [
+            4372000,
+            4372499
+          ]
+        },
+        "species": {
+          "A": {
+            "mean": {
+              "points": 200,
+              "defined": 200,
+              "within_two": 189,
+              "fraction_within_two": 0.945,
+              "max_abs_z": 3.4322447618238665,
+              "mean_z": 0.1492148475080512,
+              "passed": true
+            },
+            "sd": {
+              "points": 200,
+              "defined": 200,
+              "within_two": 181,
+              "fraction_within_two": 0.905,
+              "max_abs_z": 3.4581323959053187,
+              "mean_z": -0.19649442146323914,
+              "passed": true
+            }
+          },
+          "B": {
+            "mean": {
+              "points": 200,
+              "defined": 200,
+              "within_two": 185,
+              "fraction_within_two": 0.925,
+              "max_abs_z": 2.6279376028534083,
+              "mean_z": -0.3157470360213329,
+              "passed": true
+            },
+            "sd": {
+              "points": 200,
+              "defined": 200,
+              "within_two": 185,
+              "fraction_within_two": 0.925,
+              "max_abs_z": 2.526615264363609,
+              "mean_z": -0.513177629463937,
+              "passed": false
+            }
+          }
+        },
+        "permutation": {
+          "seed": 7011,
+          "B": 9999,
+          "alpha": 0.01,
+          "M": {
+            "observed": 3.432244761823849,
+            "time": 75.0,
+            "species": "A",
+            "null_q95": 3.640930727518174,
+            "exceedances": 997,
+            "p_value": 0.0998
+          },
+          "S": {
+            "observed": 3.3803771951776445,
+            "time": 76.5,
+            "species": "A",
+            "null_q95": 3.685998748510569,
+            "exceedances": 1436,
+            "p_value": 0.1437
+          },
+          "passed": true,
+          "old_mean_rule": {
+            "failures": 3615,
+            "false_alarm_rate": 0.3615361536153615,
+            "description": "A relabeling fails if any species misses the old mean-curve rule. The SD part would require a fresh bootstrap for each relabeling."
+          }
+        },
+        "diagnostics": {
+          "centered_bootstrap": {
+            "A": {
+              "mean": {
+                "mean_z_95pct_range": [
+                  -0.5960200568728775,
+                  0.5717519040942436
+                ],
+                "coverage_95pct_range": [
+                  0.87,
+                  1.0
+                ]
+              },
+              "sd": {
+                "mean_z_95pct_range": [
+                  -0.4664281688042341,
+                  0.42081949680712494
+                ],
+                "coverage_95pct_range": [
+                  0.895,
+                  0.995
+                ]
+              }
+            },
+            "B": {
+              "mean": {
+                "mean_z_95pct_range": [
+                  -0.8185925915401112,
+                  0.817314106857472
+                ],
+                "coverage_95pct_range": [
+                  0.82,
+                  1.0
+                ]
+              },
+              "sd": {
+                "mean_z_95pct_range": [
+                  -0.5742946409407821,
+                  0.5485802289532264
+                ],
+                "coverage_95pct_range": [
+                  0.875,
+                  1.0
+                ]
+              }
+            }
+          },
+          "terminal_poisson": {
+            "species": [
+              "A",
+              "B"
+            ],
+            "exact_mean": [
+              9.999999979388464,
+              19.99818404403257
+            ],
+            "exact_sd": [
+              3.1622776569094095,
+              4.471932920341334
+            ],
+            "platform_mean": [
+              10.092,
+              19.643999999999995
+            ],
+            "platform_sd": [
+              3.1200971158000907,
+              4.480783283944377
+            ],
+            "reference_mean": [
+              9.89,
+              20.158
+            ],
+            "reference_sd": [
+              3.0529561218865107,
+              4.235198911460863
+            ]
+          }
+        },
+        "old_rule": {
+          "minimum_fraction_within_two": 0.9,
+          "max_abs_mean_z": 0.5,
+          "pointwise_limit": 2
+        },
+        "old_rule_passed": false
+      }
     },
     "v2b": {
-      "passed": false,
+      "passed": true,
       "N": 500,
       "T": 100,
       "dt": 1.0,
-      "seed": 439,
-      "bootstrap_seed": 4371,
+      "seed": 20261205,
+      "bootstrap_seed": 7102,
       "bootstrap_resamples_per_simulator": 1000,
-      "criterion": "At least 90% of positive grid times with |z| ≤ 2 and |mean z| < 0.5 for both metrics of every species.",
+      "criterion": "Both whole-run permutation p-values (M and S) must be at least 0.01.",
       "reference": {
         "model_sha256": "00037a5e14d445112cadbde6ad1c7bf0fda1acc1a46258f3405dbf2d4600a187",
-        "date": "2026-12-03T19:57:47+00:00",
+        "date": "2026-12-03T20:21:45+00:00",
         "tellurium_version": "2.2.11.2",
         "roadrunner_version": "2.10.0",
         "grid_method": "last event at or before each grid time",
-        "n_runs": 500
+        "n_runs": 500,
+        "seed_range": [
+          6100000,
+          6100499
+        ]
       },
       "species": {
         "A": {
           "mean": {
             "points": 100,
             "defined": 100,
-            "within_two": 94,
-            "fraction_within_two": 0.94,
-            "max_abs_z": 3.089406203024891,
-            "mean_z": 0.6073443218504706,
-            "passed": false
+            "within_two": 100,
+            "fraction_within_two": 1.0,
+            "max_abs_z": 1.6954082386472842,
+            "mean_z": 0.3885727007700467
           },
           "sd": {
             "points": 100,
             "defined": 100,
-            "within_two": 98,
-            "fraction_within_two": 0.98,
-            "max_abs_z": 2.2400557064408404,
-            "mean_z": -0.2697877787413097,
-            "passed": true
+            "within_two": 91,
+            "fraction_within_two": 0.91,
+            "max_abs_z": 2.8558396181994747,
+            "mean_z": 0.18106906885808288
           }
         },
         "B": {
           "mean": {
             "points": 100,
             "defined": 100,
-            "within_two": 90,
-            "fraction_within_two": 0.9,
-            "max_abs_z": 3.0820493529670077,
-            "mean_z": -0.3442196589839742,
-            "passed": true
-          },
-          "sd": {
-            "points": 100,
-            "defined": 100,
-            "within_two": 88,
-            "fraction_within_two": 0.88,
-            "max_abs_z": 2.966858789147595,
-            "mean_z": -0.07591785163826283,
-            "passed": false
-          }
-        },
-        "C": {
-          "mean": {
-            "points": 100,
-            "defined": 100,
-            "within_two": 90,
-            "fraction_within_two": 0.9,
-            "max_abs_z": 3.0820493529670077,
-            "mean_z": 0.34421965898397433,
-            "passed": true
-          },
-          "sd": {
-            "points": 100,
-            "defined": 100,
-            "within_two": 88,
-            "fraction_within_two": 0.88,
-            "max_abs_z": 2.966858789147595,
-            "mean_z": -0.0759178516382638,
-            "passed": false
-          }
-        },
-        "D": {
-          "mean": {
-            "points": 100,
-            "defined": 100,
-            "within_two": 96,
-            "fraction_within_two": 0.96,
-            "max_abs_z": 2.1486624154677187,
-            "mean_z": -0.8015182919277991,
-            "passed": false
+            "within_two": 87,
+            "fraction_within_two": 0.87,
+            "max_abs_z": 2.587039373022631,
+            "mean_z": -1.1238858273736003
           },
           "sd": {
             "points": 100,
             "defined": 100,
             "within_two": 95,
             "fraction_within_two": 0.95,
-            "max_abs_z": 4.160664988706472,
-            "mean_z": -0.4053161295745156,
-            "passed": true
+            "max_abs_z": 2.7943816004569726,
+            "mean_z": 0.16348412041504143
+          }
+        },
+        "C": {
+          "mean": {
+            "points": 100,
+            "defined": 100,
+            "within_two": 87,
+            "fraction_within_two": 0.87,
+            "max_abs_z": 2.587039373022631,
+            "mean_z": 1.1238858273736005
+          },
+          "sd": {
+            "points": 100,
+            "defined": 100,
+            "within_two": 95,
+            "fraction_within_two": 0.95,
+            "max_abs_z": 2.7943816004569726,
+            "mean_z": 0.16348412041504176
+          }
+        },
+        "D": {
+          "mean": {
+            "points": 100,
+            "defined": 100,
+            "within_two": 93,
+            "fraction_within_two": 0.93,
+            "max_abs_z": 2.6871025380119646,
+            "mean_z": 0.7409974202044558
+          },
+          "sd": {
+            "points": 100,
+            "defined": 100,
+            "within_two": 98,
+            "fraction_within_two": 0.98,
+            "max_abs_z": 2.3309117309840865,
+            "mean_z": 0.15534078770948556
           }
         }
+      },
+      "permutation": {
+        "seed": 7002,
+        "B": 9999,
+        "alpha": 0.01,
+        "M": {
+          "observed": 2.6871025380119553,
+          "time": 53.0,
+          "species": "D",
+          "null_q95": 3.630966105830701,
+          "exceedances": 6048,
+          "p_value": 0.6049
+        },
+        "S": {
+          "observed": 2.7631318292995086,
+          "time": 1.0,
+          "species": "A",
+          "null_q95": 3.6691393086842523,
+          "exceedances": 6653,
+          "p_value": 0.6654
+        },
+        "passed": true
       },
       "diagnostics": {
         "centered_bootstrap": {
           "A": {
             "mean": {
               "mean_z_95pct_range": [
-                -0.788133697745423,
-                0.8590002186857524
+                -0.864151796166034,
+                0.8993442996277825
               ],
               "coverage_95pct_range": [
-                0.82,
+                0.81,
                 1.0
               ]
             },
             "sd": {
               "mean_z_95pct_range": [
-                -0.6287909421505634,
-                0.5996076248337008
+                -0.5992728560661547,
+                0.6211298138701918
               ],
               "coverage_95pct_range": [
-                0.86,
+                0.87,
                 1.0
               ]
             }
@@ -306,21 +521,21 @@
           "B": {
             "mean": {
               "mean_z_95pct_range": [
-                -0.6742001703443822,
-                0.7009167045962117
+                -0.7513606270973917,
+                0.6697106761889313
               ],
               "coverage_95pct_range": [
-                0.85,
+                0.84975,
                 1.0
               ]
             },
             "sd": {
               "mean_z_95pct_range": [
-                -0.4649151822967711,
-                0.45475486300476936
+                -0.4400139537433005,
+                0.46584872049583165
               ],
               "coverage_95pct_range": [
-                0.88,
+                0.89,
                 1.0
               ]
             }
@@ -328,21 +543,21 @@
           "C": {
             "mean": {
               "mean_z_95pct_range": [
-                -0.7009167045962118,
-                0.6742001703443818
+                -0.6697106761889313,
+                0.7513606270973918
               ],
               "coverage_95pct_range": [
-                0.85,
+                0.84975,
                 1.0
               ]
             },
             "sd": {
               "mean_z_95pct_range": [
-                -0.46491518229677126,
-                0.4547548630047692
+                -0.4400139537433008,
+                0.4658487204958311
               ],
               "coverage_95pct_range": [
-                0.88,
+                0.89,
                 1.0
               ]
             }
@@ -350,21 +565,21 @@
           "D": {
             "mean": {
               "mean_z_95pct_range": [
-                -0.9159733986549402,
-                0.9579564297627137
+                -0.9622621898827405,
+                0.9624833298030387
               ],
               "coverage_95pct_range": [
-                0.78,
+                0.79,
                 1.0
               ]
             },
             "sd": {
               "mean_z_95pct_range": [
-                -0.6668607279133081,
-                0.6818424350011301
+                -0.7541576165298293,
+                0.6784289962564892
               ],
               "coverage_95pct_range": [
-                0.83975,
+                0.82,
                 1.0
               ]
             }
@@ -376,7 +591,241 @@
           "all_reference_samples": true
         }
       },
-      "figure": "figures/v2b.png"
+      "figure": "figures/v2b.png",
+      "exploratory": {
+        "passed": true,
+        "N": 500,
+        "T": 100,
+        "dt": 1.0,
+        "seed": 439,
+        "bootstrap_seed": 4371,
+        "bootstrap_resamples_per_simulator": 1000,
+        "criterion": "Both whole-run permutation p-values (M and S) must be at least 0.01.",
+        "reference": {
+          "model_sha256": "00037a5e14d445112cadbde6ad1c7bf0fda1acc1a46258f3405dbf2d4600a187",
+          "date": "2026-12-03T19:57:47+00:00",
+          "tellurium_version": "2.2.11.2",
+          "roadrunner_version": "2.10.0",
+          "grid_method": "last event at or before each grid time",
+          "n_runs": 500,
+          "seed_range": [
+            4372500,
+            4372999
+          ]
+        },
+        "species": {
+          "A": {
+            "mean": {
+              "points": 100,
+              "defined": 100,
+              "within_two": 94,
+              "fraction_within_two": 0.94,
+              "max_abs_z": 3.089406203024891,
+              "mean_z": 0.6073443218504706,
+              "passed": false
+            },
+            "sd": {
+              "points": 100,
+              "defined": 100,
+              "within_two": 98,
+              "fraction_within_two": 0.98,
+              "max_abs_z": 2.2400557064408404,
+              "mean_z": -0.2697877787413097,
+              "passed": true
+            }
+          },
+          "B": {
+            "mean": {
+              "points": 100,
+              "defined": 100,
+              "within_two": 90,
+              "fraction_within_two": 0.9,
+              "max_abs_z": 3.0820493529670077,
+              "mean_z": -0.3442196589839742,
+              "passed": true
+            },
+            "sd": {
+              "points": 100,
+              "defined": 100,
+              "within_two": 88,
+              "fraction_within_two": 0.88,
+              "max_abs_z": 2.966858789147595,
+              "mean_z": -0.07591785163826283,
+              "passed": false
+            }
+          },
+          "C": {
+            "mean": {
+              "points": 100,
+              "defined": 100,
+              "within_two": 90,
+              "fraction_within_two": 0.9,
+              "max_abs_z": 3.0820493529670077,
+              "mean_z": 0.34421965898397433,
+              "passed": true
+            },
+            "sd": {
+              "points": 100,
+              "defined": 100,
+              "within_two": 88,
+              "fraction_within_two": 0.88,
+              "max_abs_z": 2.966858789147595,
+              "mean_z": -0.0759178516382638,
+              "passed": false
+            }
+          },
+          "D": {
+            "mean": {
+              "points": 100,
+              "defined": 100,
+              "within_two": 96,
+              "fraction_within_two": 0.96,
+              "max_abs_z": 2.1486624154677187,
+              "mean_z": -0.8015182919277991,
+              "passed": false
+            },
+            "sd": {
+              "points": 100,
+              "defined": 100,
+              "within_two": 95,
+              "fraction_within_two": 0.95,
+              "max_abs_z": 4.160664988706472,
+              "mean_z": -0.4053161295745156,
+              "passed": true
+            }
+          }
+        },
+        "permutation": {
+          "seed": 7012,
+          "B": 9999,
+          "alpha": 0.01,
+          "M": {
+            "observed": 3.0894062030248737,
+            "time": 100.0,
+            "species": "A",
+            "null_q95": 3.6306743100891614,
+            "exceedances": 2604,
+            "p_value": 0.2605
+          },
+          "S": {
+            "observed": 4.000655448010722,
+            "time": 4.0,
+            "species": "D",
+            "null_q95": 3.6826524746198857,
+            "exceedances": 132,
+            "p_value": 0.0133
+          },
+          "passed": true,
+          "old_mean_rule": {
+            "failures": 6152,
+            "false_alarm_rate": 0.6152615261526153,
+            "description": "A relabeling fails if any species misses the old mean-curve rule. The SD part would require a fresh bootstrap for each relabeling."
+          }
+        },
+        "diagnostics": {
+          "centered_bootstrap": {
+            "A": {
+              "mean": {
+                "mean_z_95pct_range": [
+                  -0.788133697745423,
+                  0.8590002186857524
+                ],
+                "coverage_95pct_range": [
+                  0.82,
+                  1.0
+                ]
+              },
+              "sd": {
+                "mean_z_95pct_range": [
+                  -0.6287909421505634,
+                  0.5996076248337008
+                ],
+                "coverage_95pct_range": [
+                  0.86,
+                  1.0
+                ]
+              }
+            },
+            "B": {
+              "mean": {
+                "mean_z_95pct_range": [
+                  -0.6742001703443822,
+                  0.7009167045962117
+                ],
+                "coverage_95pct_range": [
+                  0.85,
+                  1.0
+                ]
+              },
+              "sd": {
+                "mean_z_95pct_range": [
+                  -0.4649151822967711,
+                  0.45475486300476936
+                ],
+                "coverage_95pct_range": [
+                  0.88,
+                  1.0
+                ]
+              }
+            },
+            "C": {
+              "mean": {
+                "mean_z_95pct_range": [
+                  -0.7009167045962118,
+                  0.6742001703443818
+                ],
+                "coverage_95pct_range": [
+                  0.85,
+                  1.0
+                ]
+              },
+              "sd": {
+                "mean_z_95pct_range": [
+                  -0.46491518229677126,
+                  0.4547548630047692
+                ],
+                "coverage_95pct_range": [
+                  0.88,
+                  1.0
+                ]
+              }
+            },
+            "D": {
+              "mean": {
+                "mean_z_95pct_range": [
+                  -0.9159733986549402,
+                  0.9579564297627137
+                ],
+                "coverage_95pct_range": [
+                  0.78,
+                  1.0
+                ]
+              },
+              "sd": {
+                "mean_z_95pct_range": [
+                  -0.6668607279133081,
+                  0.6818424350011301
+                ],
+                "coverage_95pct_range": [
+                  0.83975,
+                  1.0
+                ]
+              }
+            }
+          },
+          "b_plus_c_conservation": {
+            "initial_total": 50,
+            "all_platform_samples": true,
+            "all_reference_samples": true
+          }
+        },
+        "old_rule": {
+          "minimum_fraction_within_two": 0.9,
+          "max_abs_mean_z": 0.5,
+          "pointwise_limit": 2
+        },
+        "old_rule_passed": false
+      }
     },
     "v3": {
       "passed": true,
@@ -455,6 +904,112 @@
         }
       ],
       "figure": "figures/parser.png"
+    },
+    "negative_controls": {
+      "passed": true,
+      "cases": {
+        "k3": {
+          "original": 0.0005,
+          "perturbed": 0.001,
+          "permutation": {
+            "seed": 7003,
+            "B": 9999,
+            "alpha": 0.01,
+            "M": {
+              "observed": 54.5226931151524,
+              "time": 78.0,
+              "species": "A",
+              "null_q95": 3.513288974043882,
+              "exceedances": 0,
+              "p_value": 0.0001
+            },
+            "S": {
+              "observed": 4.578171991830192,
+              "time": 2.0,
+              "species": "D",
+              "null_q95": 3.656975827490424,
+              "exceedances": 5,
+              "p_value": 0.0006
+            },
+            "passed": false
+          },
+          "passed": true
+        },
+        "k1": {
+          "original": 0.001,
+          "perturbed": 0.0011,
+          "permutation": {
+            "seed": 7004,
+            "B": 9999,
+            "alpha": 0.01,
+            "M": {
+              "observed": 8.845295184850043,
+              "time": 81.0,
+              "species": "B",
+              "null_q95": 3.643519265754145,
+              "exceedances": 0,
+              "p_value": 0.0001
+            },
+            "S": {
+              "observed": 2.63780682509323,
+              "time": 84.0,
+              "species": "B",
+              "null_q95": 3.6713468407568763,
+              "exceedances": 7847,
+              "p_value": 0.7848
+            },
+            "passed": false
+          },
+          "passed": true
+        }
+      },
+      "reference": "v2b",
+      "N": 500,
+      "T": 100,
+      "dt": 1.0,
+      "seed": 20261205,
+      "criterion": "Each deliberately perturbed model must give p_M < 0.01."
+    },
+    "propensity_check": {
+      "passed": true,
+      "seed": 7201,
+      "states_per_model": 200,
+      "count_range": [
+        0,
+        299
+      ],
+      "relative_tolerance": 1e-12,
+      "tellurium_version": "2.2.11.2",
+      "roadrunner_version": "2.10.0",
+      "models": {
+        "v2": {
+          "model_sha256": "42ceadf95b4851b4bfe3abaaaf249cdad0c24903662ec70408359f57812e3edc",
+          "reaction_ids": [
+            "J1",
+            "J2",
+            "J3"
+          ],
+          "max_relative_difference": 0.0,
+          "zero_rates_compared": 1,
+          "exact_zeros_match": true,
+          "passed": true
+        },
+        "v2b": {
+          "model_sha256": "00037a5e14d445112cadbde6ad1c7bf0fda1acc1a46258f3405dbf2d4600a187",
+          "reaction_ids": [
+            "J1",
+            "J2",
+            "J3",
+            "J4",
+            "J5",
+            "J6"
+          ],
+          "max_relative_difference": 2.1123215879662884e-16,
+          "zero_rates_compared": 3,
+          "exact_zeros_match": true,
+          "passed": true
+        }
+      }
     }
   }
 }

@@ -1,0 +1,25 @@
+compartment cell = 1;
+species A in cell;
+species B in cell;
+species C in cell;
+species D in cell;
+species $X in cell;
+
+J1: A + B -> C; k1*A*B;
+J2: C -> A + B; k2*C;
+J3: 2 A -> D; k3*A*(A-1)/2;
+J4: -> A; k4;
+J5: D -> ; k5*D;
+J6: $X -> A; k6*X;
+
+A = 100;
+B = 50;
+C = 0;
+D = 0;
+X = 10;
+k1 = 0.001;
+k2 = 0.1;
+k3 = 0.0005;
+k4 = 2.0;
+k5 = 0.05;
+k6 = 0.2;

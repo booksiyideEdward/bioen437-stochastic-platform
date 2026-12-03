@@ -1,6 +1,6 @@
 """Course validation checks shared by the browser and the report generator."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from hashlib import sha256
 import json
 import math
@@ -18,6 +18,7 @@ from .export import to_antimony, trajectory_csv
 from .grid import make_grid
 from .model import MAX_COUNT, ModelError, compile_model
 from .parser import parse_model
+from .permutation import permutation_test
 from .ssa import simulate
 
 
@@ -25,13 +26,14 @@ ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = ROOT / "examples"
 REFERENCE = ROOT / "validation" / "reference"
 CHECK_NAMES = ("v1", "v2", "v2b", "v3", "parser")
-# Model file, grid spacing, platform seed and bootstrap seed (fixed before comparison).
-COMPARISONS = {
-    "v2": ("v2_chain", 0.5, 438, 4370),
-    "v2b": ("section2_example", 1.0, 439, 4371),
-}
+COMPARISONS = {"v2": ("v2_chain", 0.5), "v2b": ("section2_example", 1.0)}
+# Master seed, pointwise SD bootstrap seed, whole-run permutation seed.
+CONFIRMATORY = {"v2": (20261204, 7101, 7001), "v2b": (20261205, 7102, 7002)}
+EXPLORATORY = {"v2": (438, 4370, 7011), "v2b": (439, 4371, 7012)}
 N_REFERENCE = 500
 BOOTSTRAPS = 1000
+# Historical pointwise thresholds, retained for the archived experiment.
+OLD_RULE = {"minimum_fraction_within_two": 0.90, "max_abs_mean_z": 0.5, "pointwise_limit": 2}
 
 
 @dataclass
@@ -86,7 +88,7 @@ def _v1(progress):
 
 def _read_reference(name, source, model, *, load_samples):
     """Read a generated NPZ (path or upload) and verify its identity before comparison."""
-    _, dt, _, _ = COMPARISONS[name]
+    _, dt = COMPARISONS[name]
     compiled = compile_model(model)
     species = compiled.species
     expected_grid = make_grid(100, dt)
@@ -172,7 +174,7 @@ def _z_scores(difference, se):
 def _z_summary(values):
     # An undefined z at a positive time cannot count as evidence of agreement.
     finite = values[np.isfinite(values)]
-    inside = int(np.count_nonzero(np.abs(finite) <= 2))
+    inside = int(np.count_nonzero(np.abs(finite) <= OLD_RULE["pointwise_limit"]))
     fraction = inside / len(values)
     mean = float(finite.mean()) if len(finite) else None
     return {
@@ -180,7 +182,8 @@ def _z_summary(values):
         "fraction_within_two": fraction,
         "max_abs_z": float(np.max(np.abs(finite))) if len(finite) else None,
         "mean_z": mean,
-        "passed": len(finite) == len(values) and fraction >= 0.90 and abs(mean) < 0.5,
+        "passed": (len(finite) == len(values) and fraction >= OLD_RULE["minimum_fraction_within_two"]
+                   and abs(mean) < OLD_RULE["max_abs_mean_z"]),
     }
 
 
@@ -197,8 +200,9 @@ def _bootstrap_diagnostic(curve_differences, se):
     }
 
 
-def _v2(name, reference, progress):
-    filename, dt, seed, bootstrap_seed = COMPARISONS[name]
+def _v2(name, reference, progress, *, exploratory=False):
+    filename, dt = COMPARISONS[name]
+    seed, bootstrap_seed, permutation_seed = (EXPLORATORY if exploratory else CONFIRMATORY)[name]
     model = _model(filename)
     meta, ref = _read_reference(name, reference, model, load_samples=True)
     n, end = N_REFERENCE, 100
@@ -223,8 +227,6 @@ def _v2(name, reference, progress):
     z_sd = _z_scores(platform.sd - ref_sd, sd_se)
     statistics = {}
     diagnostic = {"centered_bootstrap": {}}
-    lines = [f"Reference generated {meta['date']} with Tellurium {meta['tellurium_version']} "
-             f"and RoadRunner {meta['roadrunner_version']}. Both simulators ran {n} paths."]
     for column, species in enumerate(platform.species):
         statistics[species] = {}
         diagnostic["centered_bootstrap"][species] = {}
@@ -232,20 +234,11 @@ def _v2(name, reference, progress):
             ("mean", z_mean, mean_se, means1, means2), ("sd", z_sd, sd_se, sds1, sds2)
         ):
             s = _z_summary(values[:, column])
+            if not exploratory:
+                del s["passed"]  # The old cutoff applies only to the archived experiment.
             statistics[species][metric] = s
             diagnostic["centered_bootstrap"][species][metric] = _bootstrap_diagnostic(
                 boot1[:, 1:, column] - boot2[:, 1:, column], se[1:, column])
-            if s["defined"]:
-                z_detail = f"max |z| {s['max_abs_z']:.2f}, mean z {s['mean_z']:+.3f}"
-            else:
-                z_detail = "no defined z-scores"
-            missing = s["points"] - s["defined"]
-            if missing:
-                z_detail += f", {missing} undefined"
-            status = "PASS" if s["passed"] else "FAIL"
-            lines.append(f"{species} {metric.upper() if metric == 'sd' else metric} · "
-                         f"{s['within_two']}/{s['points']} ({s['fraction_within_two']:.1%}) "
-                         f"inside ±2, {z_detail} · {status}")
     if name == "v2":
         # Births arrive as a Poisson process. At time T each surviving molecule
         # is in A or B, giving Poisson counts in each with SD = sqrt(mean).
@@ -265,19 +258,56 @@ def _v2(name, reference, progress):
             "all_platform_samples": bool(np.all(platform.samples[:, :, b] + platform.samples[:, :, c] == initial_total)),
             "all_reference_samples": bool(np.all(ref[:, :, b] + ref[:, :, c] == initial_total)),
         }
+    permutation = permutation_test(platform.samples, ref, platform.grid, platform.species,
+                                   permutation_seed, audit_old_rule=exploratory)
     summary = {
-        "passed": all(s["passed"] for pair in statistics.values() for s in pair.values()),
-        "N": n, "T": end, "dt": dt, "seed": seed, "bootstrap_seed": bootstrap_seed,
-        "bootstrap_resamples_per_simulator": BOOTSTRAPS,
-        "criterion": "At least 90% of positive grid times with |z| ≤ 2 and |mean z| < 0.5 "
-                     "for both metrics of every species.",
+        "passed": permutation["passed"], "N": n, "T": end, "dt": dt,
+        "seed": seed, "bootstrap_seed": bootstrap_seed, "bootstrap_resamples_per_simulator": BOOTSTRAPS,
+        "criterion": "Both whole-run permutation p-values (M and S) must be at least 0.01.",
         "reference": {k: meta[k] for k in ("model_sha256", "date", "tellurium_version",
-                                          "roadrunner_version", "grid_method", "n_runs")},
-        "species": statistics, "diagnostics": diagnostic,
+                                           "roadrunner_version", "grid_method", "n_runs")},
+        "species": statistics, "permutation": permutation, "diagnostics": diagnostic,
     }
+    summary["reference"]["seed_range"] = [min(meta["seeds"]), max(meta["seeds"])]
+    if exploratory:
+        summary["old_rule"] = OLD_RULE.copy()
+        summary["old_rule_passed"] = all(s["passed"] for pair in statistics.values() for s in pair.values())
+    lines = []
+    for label in ("M", "S"):
+        peak = permutation[label]
+        lines.append(f"{label} = {peak['observed']:.4f} at t = {peak['time']:g}, "
+                     f"species {peak['species']}; p = {peak['p_value']:.4f}, "
+                     f"shuffled 95th percentile {peak['null_q95']:.4f}.")
     figure = plotting.plot_v2(platform.grid, platform.species, platform.mean, platform.sd,
                               ref_mean, ref_sd, z_mean, z_sd)
     return ValidationResult(summary, figure, lines)
+
+
+def exploratory_comparison(name):
+    """Replay the archived experiment, including its original pointwise decisions."""
+    reference = REFERENCE / "exploratory" / f"{name}.npz"
+    return _v2(name, reference, None, exploratory=True).summary
+
+
+def negative_controls():
+    """Detect two known rate errors against the *unmodified* confirmatory reference."""
+    name = "v2b"
+    filename, dt = COMPARISONS[name]
+    seed = CONFIRMATORY[name][0]
+    model = _model(filename)
+    _, ref = _read_reference(name, None, model, load_samples=True)
+    cases = {}
+    for parameter, value, shuffle_seed in (("k3", 0.001, 7003), ("k1", 0.0011, 7004)):
+        perturbed = replace(model, rates={**model.rates, parameter: value})
+        platform = run_ensemble(compile_model(perturbed), 100, dt, N_REFERENCE, seed, keep_runs=0)
+        test = permutation_test(platform.samples, ref, platform.grid, platform.species, shuffle_seed)
+        cases[parameter] = {
+            "original": model.rates[parameter], "perturbed": value, "permutation": test,
+            "passed": test["M"]["p_value"] < test["alpha"],
+        }
+    return {"passed": all(case["passed"] for case in cases.values()), "cases": cases,
+            "reference": name, "N": N_REFERENCE, "T": 100, "dt": dt, "seed": seed,
+            "criterion": "Each deliberately perturbed model must give p_M < 0.01."}
 
 
 def _v3():

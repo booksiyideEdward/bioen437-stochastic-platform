@@ -57,7 +57,7 @@ kp = 0.001
 - Each reaction can consume up to two molecules, including fixed reactants. A `$` prefix anywhere fixes that species across the model. Use its bare name in assignments. Blank lines and text following `#` are ignored.
 - Upload UTF-8 model text with a `.txt`, `.ant` or `.antimony` extension. Input follows the course grammar above. The **Antimony download** expands it into a complete Tellurium model with a unit-volume compartment and explicit rate laws.
 
-For a large ensemble, watch the completed-run counter. The app can stream means and standard deviations when the full array of grid samples would exceed the memory budget. A limit on event history or overlay storage stops the run with an explanation. Reducing the end time or number of overlays can help.
+For a large ensemble, watch the completed-run counter. While it is running, use **Stop** at the top right to cancel. Only completed ensembles provide results and downloads. The app can stream means and standard deviations when the full array of grid samples would exceed the memory budget. A limit on event history or overlay storage stops the run with an explanation. Reducing the end time or number of overlays can help.
 
 ## For graders and developers
 
@@ -71,10 +71,11 @@ For a large ensemble, watch the completed-run counter. The app can stream means 
 | `stochsim/grid.py`, `ensemble.py` | Last-event sampling, independent PCG64 streams, means and sample SDs |
 | `stochsim/export.py`, `plotting.py` | CSV, settings, explicit Antimony and Matplotlib figures |
 | `examples/`, `tests/` | Valid and broken models, engine and browser-interface tests |
-| `stochsim/validation.py`, `scripts/run_validation.py` | Experiments shared by the app and the command-line validation runner |
+| `stochsim/validation.py`, `stochsim/permutation.py`, `scripts/run_validation.py` | Shared experiments, whole-run relabeling test and evidence generator |
 | `validation/tellurium_reference.py`, `validation/reference/` | Independent Tellurium generator, exported models, individual gridded runs, summary CSVs and provenance |
 | `report/figures/`, `report/validation_summary.json` | Generated validation figures, statistics, decisions and timings |
-| `docs/DECISIONS.md` | Implementation choices, resource limits and validation criteria |
+| `report/report.md`, `docs/讲解_zh.md` | Final report, Chinese code walkthrough and demo script |
+| `docs/DECISIONS.md` | Implementation choices, resource limits and pre-registered validation settings |
 
 ### Run the tests and validation
 
@@ -87,22 +88,34 @@ python3.11 -m venv .venv
 .venv/bin/python scripts/run_validation.py
 ```
 
-The existing developer environment on the course Mac was installed with uv. There you can invoke `.venv/bin/python` directly. Pytest includes the slow analytical tests. Use `-m 'not slow'` for the fast suite. The optional export tests skip when Tellurium is absent. The app and the validation comparisons can run from `.venv-app` using the bundled reference data.
+The launcher maintains **`.venv-app`** for exploring models, downloading results and running the live checks against the included data. **`.venv`** is the developer environment. It adds pytest, Tellurium and RoadRunner for testing and generating independent references. On the course Mac you can use either existing environment directly. The pytest command above includes slow tests. Use `-m 'not slow'` for the fast suite.
 
-The validation runner writes one PNG per check and the numerical results to `report/validation_summary.json`. In the app, open **Validation** to run an individual check live. V1 compares the birth–death distribution with its Poisson prediction at two end times. V2 and V2b compare 500 platform trajectories with 500 independent Tellurium trajectories. A species passes when both its mean and SD have at least 90% of positive grid times within two standard errors and an absolute mean z-score below 0.5. V3 replays a saved seed and compares complete trajectories, CSV hashes and ensemble statistics. The parser check verifies the lines reported for three broken models.
+### Read the validation results
 
-**Stage 2 results.** V1, V3 and the parser checks pass. The fixed-seed V2 and V2b comparisons each miss at least one required threshold. The runner therefore exits with status 1 after saving all five figures and the summary. Consecutive grid points share trajectories, so a single fluctuation can affect several times. The summary includes the observed fractions and z-scores alongside a whole-run bootstrap estimate of their sampling ranges. [Validation results](report/validation_summary.json)
+- **V1** asks whether the final birth–death counts have the spread predicted by a Poisson distribution. It reports the variance/mean ratio and its confidence interval at two end times.
+- **V2 and V2b** compare the synthesis chain and the six-reaction example against Tellurium. Each side contributes 500 complete runs. We shuffle the simulator labels 9,999 times, keeping all times and species from a run together. The decision uses the largest standardized mean and SD differences. Each model passes if both permutation p-values are at least 0.01.
+- **The V2 plots** show where the means and spreads differ. Mean differences use the two-sample standard error. SD differences use uncertainty estimated by bootstrapping whole paths. Around 5% of pointwise scores can fall outside ±2 and nearby times tend to move together. The two p-values decide the comparison.
+- **V3** replays seeds and compares event times, counts, CSV hashes and ensemble statistics. **Parser checks** show whether three broken examples identify the expected lines.
 
-### Regenerate the Tellurium reference
+The Stage 2 rule rejected both exploratory comparisons. Its mean criterion alone often rejected randomly shuffled labels. The new rule and seeds were fixed before generating fresh confirmatory ensembles. The command-line runner records the exploratory replay, both confirmatory decisions, the response to two deliberate rate errors and the exported reaction-rate cross-check. It saves five figures and exits successfully only when the required checks pass. The app's **Validation** tab runs each main experiment live. [Numerical results](report/validation_summary.json) · [Protocol and decisions](docs/DECISIONS.md)
+
+### Regenerate the references and export check
+
+The published confirmatory bundles are `validation/reference/v2.*` and `v2b.*`. The original Stage 2 bundles are in the adjacent `exploratory/` directory. To reproduce either seed set in a separate directory, run from the project root:
 
 ```sh
-.venv/bin/python validation/tellurium_reference.py
-.venv/bin/python scripts/run_validation.py
+.venv/bin/python validation/tellurium_reference.py --set confirmatory --output-dir .cache/reference-confirmatory
+.venv/bin/python validation/tellurium_reference.py --set exploratory --output-dir .cache/reference-exploratory
+.venv/bin/python validation/propensity_check.py
 ```
 
-The generator loads `validation/reference/v2.ant` and `v2b.ant`, the platform exports of `examples/v2_chain.txt` and `section2_example.txt`. To refresh an exported input, check its example in Model, download Antimony and save it under the corresponding reference filename. The generator records one seed per run, checks the fixed-grid output against the variable-step history and uses last-event sampling when those disagree. Each NPZ includes the full trajectories on the grid, species order and metadata. Each JSON records the generation date, versions, seeds, model hash and grid check. The CSV contains the reference means and sample SDs.
+Upload the matching `.npz` in **Validation** to use a replay. With no output directory, the confirmatory generator writes to the published paths, and exploratory replays go to `.cache/reference-exploratory`. Each bundle contains the gridded trajectories, species order, grid and metadata. The CSV supplies means and sample SDs and the JSON records versions, date, seeds, model hash and the native-grid probe. The generator loads the exported Antimony, assigns a separate Tellurium seed per run and samples the last firing at or before each grid time.
 
-For a side-by-side rerun, pass `--output-dir .cache/reference-replay` to the reference generator, then upload its `v2.npz` or `v2b.npz` in the corresponding Validation section. The generated file can be used from another machine with the same platform model.
+The propensity check evaluates both implementations at identical randomly chosen molecule counts, including fixed species. It writes `validation/reference/propensity_check.json`. The validation runner includes this file in its summary so the app environment can reproduce the comparisons using NumPy alone for the statistics.
+
+### Check or rebuild the course report
+
+The [PDF report](report/report.pdf) includes the validation figures and a screenshot of the running app. To verify the Markdown and print-ready HTML against the saved numbers, run `.venv/bin/python scripts/build_report.py --check`. After a new validation run, omit `--check` to rebuild both files. To update the PDF, open `report/report.html` and print to PDF on US Letter with browser headers and footers off. [Chinese walkthrough and five-minute demo](docs/讲解_zh.md)
 
 ### Tested versions
 

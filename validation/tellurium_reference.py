@@ -20,8 +20,11 @@ ROOT = Path(__file__).resolve().parents[1]
 REFERENCE = ROOT / "validation" / "reference"
 END_TIME = 100
 N_RUNS = 500
-# Each model has a disjoint, predetermined block of RoadRunner seeds.
-SETTINGS = {"v2": (0.5, 4372000), "v2b": (1.0, 4372500)}
+GRID_SPACING = {"v2": 0.5, "v2b": 1.0}
+FIRST_SEED = {
+    "exploratory": {"v2": 4372000, "v2b": 4372500},
+    "confirmatory": {"v2": 6000000, "v2b": 6100000},
+}
 
 
 def sample_events(events, grid):
@@ -34,10 +37,10 @@ def sample_events(events, grid):
     return events[rows, 1:]
 
 
-def simulate_reference(te, check):
-    dt, first_seed = SETTINGS[check]
+def simulate_reference(te, check, dataset, source):
+    dt = GRID_SPACING[check]
+    first_seed = FIRST_SEED[dataset][check]
     seeds = list(range(first_seed, first_seed + N_RUNS))
-    source = (REFERENCE / f"{check}.ant").read_bytes()
     model = te.loada(source.decode("utf-8"))
     species = list(model.model.getFloatingSpeciesIds())
     selections = ["time", *species]
@@ -55,20 +58,18 @@ def simulate_reference(te, check):
             raise ValueError("RoadRunner returned unexpected times in its fixed-grid output.")
         return rows[:, 1:].copy()
 
-    # Replay the same stream in both modes BEFORE choosing a gridding method.
+    # Record whether native fixed-grid output agrees on the first stream.
+    # Stage 2 found discrepancies, so grid every saved path by its event times.
     first = event_path(seeds[0])
     probe = {"seed": seeds[0], "points": len(grid)}
     try:
         mismatches = np.count_nonzero(np.any(native_grid(seeds[0]) != first, axis=1))
         probe["mismatched_points"] = int(mismatches)
-        use_native_grid = mismatches == 0
     except (RuntimeError, ValueError) as exc:
         probe["native_grid_error"] = str(exc)
-        use_native_grid = False
-    sampler = native_grid if use_native_grid else event_path
     samples = np.empty((N_RUNS, len(grid), len(species)), dtype=np.int64)
     for i, seed in enumerate(seeds):
-        counts = first if i == 0 else sampler(seed)
+        counts = first if i == 0 else event_path(seed)
         if (counts.shape != samples.shape[1:] or not np.isfinite(counts).all()
                 or np.any(counts < 0) or np.any(counts > 2**53 - 1)
                 or not np.equal(counts, np.floor(counts)).all()):
@@ -81,12 +82,13 @@ def simulate_reference(te, check):
     if not np.all(samples[:, 0] == samples[0, 0]):
         raise ValueError("RoadRunner did not reset each run to the same initial counts.")
     metadata = {
-        "check": check, "date": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "check": check, "dataset": dataset,
+        "date": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "tellurium_version": version("tellurium"), "roadrunner_version": version("libroadrunner"),
         "antimony_version": version("antimony"), "numpy_version": np.__version__,
         "model_file": f"{check}.ant", "model_sha256": sha256(source).hexdigest(),
         "n_runs": N_RUNS, "t_end": END_TIME, "dt": dt, "species": species, "seeds": seeds,
-        "grid_method": "RoadRunner fixed grid" if use_native_grid else "last event at or before each grid time",
+        "grid_method": "last event at or before each grid time",
         "fixed_grid_test": probe,
     }
     return grid, samples, metadata
@@ -117,21 +119,35 @@ def save_reference(folder, grid, samples, metadata):
           f"({metadata['grid_method']}) to {folder}")
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output-dir", type=Path, default=REFERENCE,
-                        help="Directory for the NPZ, JSON and CSV for each model.")
-    args = parser.parse_args()
+def configure_cache():
+    """Keep the optional validation libraries' caches inside the project."""
     cache = ROOT / ".cache"
     for variable, path in {"XDG_CACHE_HOME": cache, "MPLCONFIGDIR": cache / "mpl",
                            "IPYTHONDIR": cache / "ipython", "JUPYTER_CONFIG_DIR": cache / "jupyter",
                            "JUPYTER_DATA_DIR": cache / "jupyter-data", "TMPDIR": cache / "tmp"}.items():
         path.mkdir(parents=True, exist_ok=True)
         os.environ[variable] = str(path)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--set", dest="dataset", choices=FIRST_SEED, default="confirmatory",
+                        help="Which predetermined blocks of Tellurium seeds to use.")
+    parser.add_argument("--output-dir", type=Path,
+                        help="Destination. Exploratory replays default to .cache/reference-exploratory.")
+    args = parser.parse_args()
+    configure_cache()
     import tellurium as te
 
-    for check in SETTINGS:
-        save_reference(args.output_dir, *simulate_reference(te, check))
+    exploratory = args.dataset == "exploratory"
+    source_dir = REFERENCE / "exploratory" if exploratory else REFERENCE
+    destination = args.output_dir or (ROOT / ".cache/reference-exploratory" if exploratory else REFERENCE)
+    for check in GRID_SPACING:
+        model_path = source_dir / f"{check}.ant"
+        source = model_path.read_bytes()
+        save_reference(destination, *simulate_reference(te, check, args.dataset, source))
+        if destination.resolve() != source_dir.resolve():
+            (destination / model_path.name).write_bytes(source)
 
 
 if __name__ == "__main__":

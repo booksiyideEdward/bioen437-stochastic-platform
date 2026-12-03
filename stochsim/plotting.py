@@ -45,7 +45,7 @@ def single_figure(trajectory, t_end, selected_species):
                marker="o" if t_end == 0 else None)
     _axes(ax)
     if selected_species:
-        ax.legend()
+        fig.legend(loc="outside right center", frameon=False)
     return fig
 
 
@@ -62,7 +62,7 @@ def ensemble_figure(result, t_end, selected_species):
         ax.plot(result.grid, mean, color=color, linewidth=2, label=f"{name} mean ± 1 SD")
     _axes(ax)
     if selected_species:
-        ax.legend()
+        fig.legend(loc="outside right center", frameon=False)
     return fig
 
 
@@ -79,7 +79,8 @@ def plot_v1(cases):
         ax.plot(x, pmf, linewidth=2, color="#25272D", label="Poisson probability")
         ax.set_title(f"T = {end:g}")
         _axes(ax, COUNT, "Probability per count")
-        ax.legend()
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="outside lower center", ncols=2, frameon=False)
     return fig
 
 
@@ -105,12 +106,12 @@ def plot_v2(grid, species, mean, sd, ref_mean, ref_sd, z_mean, z_sd):
         z_ax.set_title(f"{name} · platform minus Tellurium", loc="left")
         xlabel = TIME if col == len(species) - 1 else ""
         _axes(count_ax, xlabel)
-        _axes(z_ax, xlabel, "z score")
-        if col == 0:
+        _axes(z_ax, xlabel, "Pointwise diagnostic (z)")
+        if col == len(species) - 1:
             count_ax.legend(labels=["Platform · plain band", "Tellurium · hatched band"],
-                            handles=count_ax.lines, loc="lower left", bbox_to_anchor=(0, 1.15),
+                            handles=count_ax.lines, loc="upper center", bbox_to_anchor=(0.5, -0.32),
                             ncols=2, fontsize=8, frameon=False)
-            z_ax.legend(loc="lower left", bbox_to_anchor=(0, 1.15), ncols=2,
+            z_ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.32), ncols=2,
                         fontsize=8, frameon=False)
     return fig
 
@@ -128,7 +129,7 @@ def plot_v3(runs, seeds, t_end):
                linewidth=width, label=f"{role.capitalize()} · {seed}")
     _axes(ax)
     ax.set_title("A in the Section 2 model", loc="left")
-    ax.legend()
+    fig.legend(loc="outside right center", frameon=False)
     return fig
 
 

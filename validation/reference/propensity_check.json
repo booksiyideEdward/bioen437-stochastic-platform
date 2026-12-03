@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "seed": 7201,
+  "states_per_model": 200,
+  "count_range": [
+    0,
+    299
+  ],
+  "relative_tolerance": 1e-12,
+  "tellurium_version": "2.2.11.2",
+  "roadrunner_version": "2.10.0",
+  "models": {
+    "v2": {
+      "model_sha256": "42ceadf95b4851b4bfe3abaaaf249cdad0c24903662ec70408359f57812e3edc",
+      "reaction_ids": [
+        "J1",
+        "J2",
+        "J3"
+      ],
+      "max_relative_difference": 0.0,
+      "zero_rates_compared": 1,
+      "exact_zeros_match": true,
+      "passed": true
+    },
+    "v2b": {
+      "model_sha256": "00037a5e14d445112cadbde6ad1c7bf0fda1acc1a46258f3405dbf2d4600a187",
+      "reaction_ids": [
+        "J1",
+        "J2",
+        "J3",
+        "J4",
+        "J5",
+        "J6"
+      ],
+      "max_relative_difference": 2.1123215879662884e-16,
+      "zero_rates_compared": 3,
+      "exact_zeros_match": true,
+      "passed": true
+    }
+  }
+}

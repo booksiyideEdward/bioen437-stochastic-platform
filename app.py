@@ -1,5 +1,6 @@
 """Browser interface for editing models, running simulations and checking their output."""
 
+from datetime import datetime, timezone
 import json
 from pathlib import Path
 from time import monotonic
@@ -30,6 +31,13 @@ for path in sorted(EXAMPLES.glob("broken_*.txt")):
     label = path.stem.removeprefix("broken_").replace("_", " ")
     EXAMPLE_FILES[f"Broken example · {label}"] = path
 
+WHOLE_RUN_CHECK = (
+    "We compare 500 runs from each simulator. We shuffle which simulator each whole run "
+    "came from 9,999 times, keeping its species and time points together. In each shuffle we "
+    "find the largest differences in average count and in spread across all species and times "
+    "after zero, measured in standard errors. A small p-value means that shuffles rarely "
+    "produce a difference this large. Both p-values must be at least 0.01 to pass."
+)
 CHECKS = {
     "v1": ("V1 · Steady-state spread",
            "When molecules are made at a constant rate and decay independently, the final "
@@ -38,18 +46,10 @@ CHECKS = {
            "the ratio plus or minus 1.96 times the approximate standard error √(2/(N−1)). "
            "Both intervals must include 1 to pass."),
     "v2": ("V2 · Agreement with Tellurium",
-           "Two simulators follow the same synthesis and conversion chain. Compare the mean "
-           "and spread of 500 new platform runs with 500 previously recorded Tellurium runs. "
-           "A z-score measures their difference in units of sampling uncertainty. We estimate "
-           "uncertainty in each standard deviation by resampling complete runs. For every "
-           "species, means and standard deviations must each have at least 90% of positive "
-           "grid times within ±2 z and an absolute mean z below 0.5."),
+           "Both simulators follow the same synthesis and conversion chain. " + WHOLE_RUN_CHECK),
     "v2b": ("V2b · Section 2 agreement",
-            "Repeat the comparison on the six-reaction example. It includes binding between "
-            "two copies of A and synthesis driven by fixed X. The comparison checks means "
-            "and standard deviations for all four changing species, using whole-run bootstrap "
-            "estimates of SD uncertainty. Each comparison must have at least 90% of positive "
-            "grid times within ±2 z and an absolute mean z below 0.5."),
+            "The six-reaction example includes binding between two copies of A and synthesis "
+            "driven by fixed X. " + WHOLE_RUN_CHECK),
     "v3": ("V3 · Seed reproducibility",
            "Repeating a seed should reproduce every firing time, count and CSV byte. A new "
            "seed should change the path. Repeating the master seed for an ensemble should "
@@ -209,7 +209,8 @@ def run_tab():
                 raise ValueError(f"Choose at most {n} overlays for an ensemble of {n} runs.")
             if n >= 1_000 or n * points >= 1_000_000:
                 st.warning("This large ensemble may take minutes. Follow completed runs below. "
-                           "Use Stop in the top-right toolbar to cancel.")
+                           "Use Stop in the top-right toolbar to cancel. After stopping, "
+                           "change any setting to refresh the page.")
     except ValueError as exc:
         ready = False
         st.error(str(exc))
@@ -289,6 +290,43 @@ def results_tab():
                             "text/plain", key="results_ant", on_click="ignore")
 
 
+def comparison_tables(summary):
+    rows = []
+    for key, label in (("M", "Mean count (M)"), ("S", "Sample SD (S)")):
+        stat = summary["permutation"][key]
+        rows.append({"Measure": label, "Largest difference (SE)": f"{stat['observed']:.3f}",
+                     "Species": stat["species"], "Time": f"{stat['time']:g}",
+                     "95th percentile after shuffling": f"{stat['null_q95']:.3f}",
+                     "p-value": f"{stat['p_value']:.4f}"})
+    st.dataframe(rows, hide_index=True)
+    st.markdown("**Pointwise diagnostic**")
+    st.write("The z curves show the difference at each time in units of Monte Carlo standard error. "
+             "About 5% of points are expected outside ±2, often in clusters because nearby times "
+             "share the same runs. For the SD curve, we resample whole runs to estimate uncertainty. "
+             "The permutation test estimates SD uncertainty from the pooled runs.")
+    st.caption("Persistent systematic disagreement will trigger debugging; isolated deviations "
+               "are expected across many correlated grid points.")
+    rows = []
+    for species, measures in summary["species"].items():
+        for measure, stats in measures.items():
+            rows.append({"Species": species, "Measure": "Mean" if measure == "mean" else "SD",
+                         "Grid points within ±2": f"{stats['within_two']}/{stats['points']} "
+                                                  f"({stats['fraction_within_two']:.1%})",
+                         "Maximum |z|": stats["max_abs_z"], "Average z": stats["mean_z"]})
+    st.dataframe(rows, hide_index=True)
+
+
+def reference_date(timestamp):
+    """Show generated ISO timestamps in UTC; preserve older provenance text."""
+    try:
+        date = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+        if date.tzinfo is not None:
+            return date.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    except (ValueError, OverflowError):
+        pass
+    return timestamp
+
+
 def validation_tab():
     state = st.session_state
     st.subheader("Validation checks")
@@ -320,7 +358,7 @@ def validation_tab():
                     st.error(f"Reference could not be used. {error}")
                 else:
                     source = "Uploaded" if reference is not None else "Included"
-                    st.caption(f"{source} reference generated {info['date']} · Tellurium "
+                    st.caption(f"{source} reference generated {reference_date(info['date'])} · Tellurium "
                                f"{info['tellurium_version']} · RoadRunner {info['roadrunner_version']}")
             if st.button("Run", key=f"check_{name}", disabled=not ready,
                          help=f"Run {title} with its specified settings."):
@@ -328,16 +366,20 @@ def validation_tab():
                 bar, update = progress_display("Checking", "steps")
                 try:
                     outcome = run_check(name, reference=reference, progress=update)
-                    state[result_key] = (outcome.summary["passed"], outcome.lines, figure_png(outcome.figure))
+                    state[result_key] = (outcome.summary, outcome.lines, figure_png(outcome.figure))
                 except (ValueError, OSError, OverflowError) as exc:
                     st.error(f"Check could not finish. {exc}")
                 finally:
                     bar.empty()
             if result_key in state:
-                passed, lines, png = state[result_key]
+                summary, lines, png = state[result_key]
+                passed = summary["passed"]
                 (st.success if passed else st.error)("PASS" if passed else "FAIL")
-                for line in lines:
-                    st.text(line)
+                if name in ("v2", "v2b"):
+                    comparison_tables(summary)
+                else:
+                    for line in lines:
+                        st.text(line)
                 st.image(png, width="stretch")
                 st.download_button("Download check figure", png, f"{name}.png", "image/png",
                                    on_click="ignore", key=f"png_{name}")

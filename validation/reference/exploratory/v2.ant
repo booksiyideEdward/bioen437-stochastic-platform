@@ -1,0 +1,13 @@
+compartment cell = 1;
+species A in cell;
+species B in cell;
+
+J1: -> A; ks;
+J2: A -> B; k1*A;
+J3: B -> ; k2*B;
+
+A = 0;
+B = 0;
+ks = 2.0;
+k1 = 0.2;
+k2 = 0.1;
