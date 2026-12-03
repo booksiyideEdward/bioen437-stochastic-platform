@@ -138,6 +138,16 @@ def test_names_are_case_sensitive():
     assert model.rates == {"K": 4, "k": 3}
 
 
+@pytest.mark.parametrize("name,value", [("k1", "0.1"), ("A", "10")])
+def test_trailing_assignment_semicolon_is_one_targeted_error(name, value):
+    other = "A = 10" if name == "k1" else "k1 = 0.1"
+    line = f"{name} = {value};  # copied from Antimony"
+    issue, = issues_for(f"A -> ; k1\n{other}\n{line}")
+    assert (issue.line, issue.symbol, issue.text) == (3, name, line)
+    assert "assignment must not end with a semicolon" in issue.message
+    assert "Remove the ;" in issue.hint
+
+
 @pytest.mark.parametrize("text, line, symbol", [
     ("\n# only comments", 1, "->"), ("A=1", 1, "->"),
     ("R: -> A; k\nR: A -> ; k\nA=1\nk=1", 2, "R"),

@@ -1,0 +1,460 @@
+{
+  "app_version": "1.0.0",
+  "generated_utc": "2026-12-03T20:05:18.793395+00:00",
+  "passed": false,
+  "checks": {
+    "v1": {
+      "passed": true,
+      "N": 1000,
+      "seed": 437,
+      "dt": 1.0,
+      "ci_method": "Poisson normal approximation, ratio ± 1.96 × sqrt(2/(N−1))",
+      "cases": [
+        {
+          "T": 100,
+          "mean": 100.663,
+          "sample_variance": 99.49892992992993,
+          "variance_mean_ratio": 0.9884359688259831,
+          "ci95": [
+            0.9007382442780172,
+            1.076133693373949
+          ],
+          "percent_difference_from_one": 1.1564031174016942,
+          "poisson_lambda": 99.99546000702375,
+          "runtime_seconds": 1.987203416065313,
+          "passed": true
+        },
+        {
+          "T": 200,
+          "mean": 100.255,
+          "sample_variance": 101.06504004004005,
+          "variance_mean_ratio": 1.0080797969182589,
+          "ci95": [
+            0.920382072370293,
+            1.0957775214662246
+          ],
+          "percent_difference_from_one": 0.8079796918258886,
+          "poisson_lambda": 99.99999979388464,
+          "runtime_seconds": 4.01771041599568,
+          "passed": true
+        }
+      ],
+      "figure": "figures/v1.png"
+    },
+    "v2": {
+      "passed": false,
+      "N": 500,
+      "T": 100,
+      "dt": 0.5,
+      "seed": 438,
+      "bootstrap_seed": 4370,
+      "bootstrap_resamples_per_simulator": 1000,
+      "criterion": "At least 90% of positive grid times with |z| ≤ 2 and |mean z| < 0.5 for both metrics of every species.",
+      "reference": {
+        "model_sha256": "42ceadf95b4851b4bfe3abaaaf249cdad0c24903662ec70408359f57812e3edc",
+        "date": "2026-12-03T19:57:47+00:00",
+        "tellurium_version": "2.2.11.2",
+        "roadrunner_version": "2.10.0",
+        "grid_method": "last event at or before each grid time",
+        "n_runs": 500
+      },
+      "species": {
+        "A": {
+          "mean": {
+            "points": 200,
+            "defined": 200,
+            "within_two": 189,
+            "fraction_within_two": 0.945,
+            "max_abs_z": 3.4322447618238665,
+            "mean_z": 0.1492148475080512,
+            "passed": true
+          },
+          "sd": {
+            "points": 200,
+            "defined": 200,
+            "within_two": 181,
+            "fraction_within_two": 0.905,
+            "max_abs_z": 3.4581323959053187,
+            "mean_z": -0.19649442146323914,
+            "passed": true
+          }
+        },
+        "B": {
+          "mean": {
+            "points": 200,
+            "defined": 200,
+            "within_two": 185,
+            "fraction_within_two": 0.925,
+            "max_abs_z": 2.6279376028534083,
+            "mean_z": -0.3157470360213329,
+            "passed": true
+          },
+          "sd": {
+            "points": 200,
+            "defined": 200,
+            "within_two": 185,
+            "fraction_within_two": 0.925,
+            "max_abs_z": 2.526615264363609,
+            "mean_z": -0.513177629463937,
+            "passed": false
+          }
+        }
+      },
+      "diagnostics": {
+        "centered_bootstrap": {
+          "A": {
+            "mean": {
+              "mean_z_95pct_range": [
+                -0.5960200568728775,
+                0.5717519040942436
+              ],
+              "coverage_95pct_range": [
+                0.87,
+                1.0
+              ]
+            },
+            "sd": {
+              "mean_z_95pct_range": [
+                -0.4664281688042341,
+                0.42081949680712494
+              ],
+              "coverage_95pct_range": [
+                0.895,
+                0.995
+              ]
+            }
+          },
+          "B": {
+            "mean": {
+              "mean_z_95pct_range": [
+                -0.8185925915401112,
+                0.817314106857472
+              ],
+              "coverage_95pct_range": [
+                0.82,
+                1.0
+              ]
+            },
+            "sd": {
+              "mean_z_95pct_range": [
+                -0.5742946409407821,
+                0.5485802289532264
+              ],
+              "coverage_95pct_range": [
+                0.875,
+                1.0
+              ]
+            }
+          }
+        },
+        "terminal_poisson": {
+          "species": [
+            "A",
+            "B"
+          ],
+          "exact_mean": [
+            9.999999979388464,
+            19.99818404403257
+          ],
+          "exact_sd": [
+            3.1622776569094095,
+            4.471932920341334
+          ],
+          "platform_mean": [
+            10.092,
+            19.643999999999995
+          ],
+          "platform_sd": [
+            3.1200971158000907,
+            4.480783283944377
+          ],
+          "reference_mean": [
+            9.89,
+            20.158
+          ],
+          "reference_sd": [
+            3.0529561218865107,
+            4.235198911460863
+          ]
+        }
+      },
+      "figure": "figures/v2.png"
+    },
+    "v2b": {
+      "passed": false,
+      "N": 500,
+      "T": 100,
+      "dt": 1.0,
+      "seed": 439,
+      "bootstrap_seed": 4371,
+      "bootstrap_resamples_per_simulator": 1000,
+      "criterion": "At least 90% of positive grid times with |z| ≤ 2 and |mean z| < 0.5 for both metrics of every species.",
+      "reference": {
+        "model_sha256": "00037a5e14d445112cadbde6ad1c7bf0fda1acc1a46258f3405dbf2d4600a187",
+        "date": "2026-12-03T19:57:47+00:00",
+        "tellurium_version": "2.2.11.2",
+        "roadrunner_version": "2.10.0",
+        "grid_method": "last event at or before each grid time",
+        "n_runs": 500
+      },
+      "species": {
+        "A": {
+          "mean": {
+            "points": 100,
+            "defined": 100,
+            "within_two": 94,
+            "fraction_within_two": 0.94,
+            "max_abs_z": 3.089406203024891,
+            "mean_z": 0.6073443218504706,
+            "passed": false
+          },
+          "sd": {
+            "points": 100,
+            "defined": 100,
+            "within_two": 98,
+            "fraction_within_two": 0.98,
+            "max_abs_z": 2.2400557064408404,
+            "mean_z": -0.2697877787413097,
+            "passed": true
+          }
+        },
+        "B": {
+          "mean": {
+            "points": 100,
+            "defined": 100,
+            "within_two": 90,
+            "fraction_within_two": 0.9,
+            "max_abs_z": 3.0820493529670077,
+            "mean_z": -0.3442196589839742,
+            "passed": true
+          },
+          "sd": {
+            "points": 100,
+            "defined": 100,
+            "within_two": 88,
+            "fraction_within_two": 0.88,
+            "max_abs_z": 2.966858789147595,
+            "mean_z": -0.07591785163826283,
+            "passed": false
+          }
+        },
+        "C": {
+          "mean": {
+            "points": 100,
+            "defined": 100,
+            "within_two": 90,
+            "fraction_within_two": 0.9,
+            "max_abs_z": 3.0820493529670077,
+            "mean_z": 0.34421965898397433,
+            "passed": true
+          },
+          "sd": {
+            "points": 100,
+            "defined": 100,
+            "within_two": 88,
+            "fraction_within_two": 0.88,
+            "max_abs_z": 2.966858789147595,
+            "mean_z": -0.0759178516382638,
+            "passed": false
+          }
+        },
+        "D": {
+          "mean": {
+            "points": 100,
+            "defined": 100,
+            "within_two": 96,
+            "fraction_within_two": 0.96,
+            "max_abs_z": 2.1486624154677187,
+            "mean_z": -0.8015182919277991,
+            "passed": false
+          },
+          "sd": {
+            "points": 100,
+            "defined": 100,
+            "within_two": 95,
+            "fraction_within_two": 0.95,
+            "max_abs_z": 4.160664988706472,
+            "mean_z": -0.4053161295745156,
+            "passed": true
+          }
+        }
+      },
+      "diagnostics": {
+        "centered_bootstrap": {
+          "A": {
+            "mean": {
+              "mean_z_95pct_range": [
+                -0.788133697745423,
+                0.8590002186857524
+              ],
+              "coverage_95pct_range": [
+                0.82,
+                1.0
+              ]
+            },
+            "sd": {
+              "mean_z_95pct_range": [
+                -0.6287909421505634,
+                0.5996076248337008
+              ],
+              "coverage_95pct_range": [
+                0.86,
+                1.0
+              ]
+            }
+          },
+          "B": {
+            "mean": {
+              "mean_z_95pct_range": [
+                -0.6742001703443822,
+                0.7009167045962117
+              ],
+              "coverage_95pct_range": [
+                0.85,
+                1.0
+              ]
+            },
+            "sd": {
+              "mean_z_95pct_range": [
+                -0.4649151822967711,
+                0.45475486300476936
+              ],
+              "coverage_95pct_range": [
+                0.88,
+                1.0
+              ]
+            }
+          },
+          "C": {
+            "mean": {
+              "mean_z_95pct_range": [
+                -0.7009167045962118,
+                0.6742001703443818
+              ],
+              "coverage_95pct_range": [
+                0.85,
+                1.0
+              ]
+            },
+            "sd": {
+              "mean_z_95pct_range": [
+                -0.46491518229677126,
+                0.4547548630047692
+              ],
+              "coverage_95pct_range": [
+                0.88,
+                1.0
+              ]
+            }
+          },
+          "D": {
+            "mean": {
+              "mean_z_95pct_range": [
+                -0.9159733986549402,
+                0.9579564297627137
+              ],
+              "coverage_95pct_range": [
+                0.78,
+                1.0
+              ]
+            },
+            "sd": {
+              "mean_z_95pct_range": [
+                -0.6668607279133081,
+                0.6818424350011301
+              ],
+              "coverage_95pct_range": [
+                0.83975,
+                1.0
+              ]
+            }
+          }
+        },
+        "b_plus_c_conservation": {
+          "initial_total": 50,
+          "all_platform_samples": true,
+          "all_reference_samples": true
+        }
+      },
+      "figure": "figures/v2b.png"
+    },
+    "v3": {
+      "passed": true,
+      "T": 20,
+      "N": 20,
+      "dt": 1,
+      "seeds": [
+        440,
+        440,
+        441
+      ],
+      "trajectory_csv_sha256": [
+        "cee5bbbaaf3bc818758a44ea4d1acb21ecede99b99f728f0975689903468b371",
+        "cee5bbbaaf3bc818758a44ea4d1acb21ecede99b99f728f0975689903468b371",
+        "fcd2ec421899a000240a48cc1be00253f654d18726cdb0fe8dc6e529e0731463"
+      ],
+      "checks": {
+        "same_times": true,
+        "same_counts": true,
+        "same_csv_hash": true,
+        "different_trajectory": true,
+        "different_csv_hash": true,
+        "same_ensemble_mean": true,
+        "same_ensemble_sd": true
+      },
+      "figure": "figures/v3.png"
+    },
+    "parser": {
+      "passed": true,
+      "cases": [
+        {
+          "example": "section2_example",
+          "expected_line": null,
+          "expected_symbol": null,
+          "issues": [],
+          "passed": true
+        },
+        {
+          "example": "broken_missing_parameter",
+          "expected_line": 2,
+          "expected_symbol": "kd",
+          "issues": [
+            {
+              "line": 2,
+              "symbol": "kd",
+              "message": "No value was assigned to the rate constant 'kd'."
+            }
+          ],
+          "passed": true
+        },
+        {
+          "example": "broken_negative_count",
+          "expected_line": 3,
+          "expected_symbol": "A",
+          "issues": [
+            {
+              "line": 3,
+              "symbol": "A",
+              "message": "'A': values cannot be negative."
+            }
+          ],
+          "passed": true
+        },
+        {
+          "example": "broken_three_reactants",
+          "expected_line": 1,
+          "expected_symbol": "A + B + C",
+          "issues": [
+            {
+              "line": 1,
+              "symbol": "A + B + C",
+              "message": "A reaction can use at most two reactant molecules."
+            }
+          ],
+          "passed": true
+        }
+      ],
+      "figure": "figures/parser.png"
+    }
+  }
+}

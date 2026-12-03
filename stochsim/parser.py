@@ -69,6 +69,9 @@ class _Parser:
         if value.startswith("-"):
             self.issue(line, name, f"'{name}': values cannot be negative.",
                        "Choose a value of zero or greater.")
+        elif re.fullmatch(NUMBER + r"[ \t]*;", value):
+            self.issue(line, name, "An assignment must not end with a semicolon.",
+                       "Remove the ; at the end of the assignment.")
         elif not re.fullmatch(NUMBER, value):
             self.issue(line, name, f"'{name}' needs a decimal number on the right of =.",
                        "Enter a number such as 10, 0.25 or 1e-3.")
@@ -168,7 +171,7 @@ class _Parser:
                 self.issue(line, char, f"Unrecognized character '{char}'.",
                            "Use letters, digits and underscores for names, and + between species.")
                 continue
-            if "=" in statement and "->" not in statement and ";" not in statement:
+            if "=" in statement and "->" not in statement:
                 self.assignment(statement, line)
             else:
                 self.reaction(statement, line)
