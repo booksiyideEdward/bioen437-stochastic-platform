@@ -12,10 +12,8 @@ against report/validation_summary.json before the page is written.
 import argparse
 import base64
 from dataclasses import replace
-import html
 import json
 import math
-import re
 import sys
 from pathlib import Path
 
@@ -338,52 +336,6 @@ def figure(path):
     return "data:image/png;base64," + base64.b64encode((ROOT / path).read_bytes()).decode()
 
 
-def inline(text):
-    text = html.escape(text, quote=False)
-    text = re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
-    return re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
-
-
-def notes(path):
-    """Render the small Markdown subset used by notes_zh.md: ## module, ### card."""
-    modules, module, card, block = {}, None, None, []
-
-    def flush():
-        if not block:
-            return
-        if block[0].startswith("|"):
-            rows = [[c.strip() for c in line.strip("|").split("|")] for line in block
-                    if not re.fullmatch(r"\|[\s:|-]+\|", line)]
-            head = "".join(f"<th>{inline(c)}</th>" for c in rows[0])
-            body = "".join("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in row) + "</tr>" for row in rows[1:])
-            card["html"] += f"<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>"
-        elif re.match(r"(- |\d+\. )", block[0]):
-            tag = "ul" if block[0].startswith("- ") else "ol"
-            items = "".join("<li>" + inline(re.sub(r"^(- |\d+\. )", "", line)) + "</li>" for line in block)
-            card["html"] += f"<{tag}>{items}</{tag}>"
-        else:
-            card["html"] += f"<p>{inline(' '.join(block))}</p>"
-        block.clear()
-
-    for raw in path.read_text(encoding="utf-8").splitlines() + [""]:
-        line = raw.rstrip()
-        if line.startswith("## "):
-            flush()
-            module = modules.setdefault(line[3:].strip(), [])
-        elif line.startswith("### "):
-            flush()
-            card = {"title": inline(line[4:].strip()), "html": ""}
-            module.append(card)
-        elif not line:
-            flush()
-        elif card is not None:
-            if block and (line.startswith("|") != block[0].startswith("|")
-                          or bool(re.match(r"(- |\d+\. )", line)) != bool(re.match(r"(- |\d+\. )", block[0]))):
-                flush()
-            block.append(line)
-    return modules
-
-
 def build():
     summary = json.loads(SUMMARY.read_text(encoding="utf-8"))
     checks = summary["checks"]
@@ -408,7 +360,6 @@ def build():
         "v2b": comparison_data(summary, "v2b", official=checks["v2b"]["permutation"]),
         "v2b_k3": comparison_data(summary, "v2b", rates={"k3": 0.001},
                                   official=checks["negative_controls"]["cases"]["k3"]["permutation"]),
-        "notes": notes(SRC / "notes_zh.md"),
     }
     v1_model = parse_model((ROOT / "examples" / "v1_birth_death.txt").read_text(encoding="utf-8"))
     assert (v1_model.rates["ks"], v1_model.rates["kd"]) == (data["v1"]["ks"], data["v1"]["kd"])

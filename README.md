@@ -75,6 +75,7 @@ For a large ensemble, watch the completed-run counter. While it is running, use 
 | `validation/tellurium_reference.py`, `validation/reference/` | Independent Tellurium generator, exported models, individual gridded runs, summary CSVs and provenance |
 | `report/figures/`, `report/validation_summary.json` | Generated validation figures, statistics, decisions and timings |
 | `report/report.md`, `docs/讲解_zh.md` | Final report, Chinese code walkthrough and demo script |
+| `walkthrough/build.py`, `walkthrough/src/`, `walkthrough/index.html` | Offline interactive walkthrough of the code and validation statistics for the demo |
 | `docs/DECISIONS.md` | Implementation choices, resource limits and pre-registered validation settings |
 
 ### Run the tests and validation
@@ -116,6 +117,10 @@ The propensity check evaluates both implementations at identical randomly chosen
 ### Check or rebuild the course report
 
 The [PDF report](report/report.pdf) includes the validation figures and a screenshot of the running app. To verify the Markdown and print-ready HTML against the saved numbers, run `.venv/bin/python scripts/build_report.py --check`. After a new validation run, omit `--check` to rebuild both files. To update the PDF, open `report/report.html` and print to PDF on US Letter with browser headers and footers off. [Chinese walkthrough and five-minute demo](docs/讲解_zh.md)
+
+### Open or rebuild the interactive walkthrough
+
+`walkthrough/index.html` is a single self-contained page that opens offline in any browser. Six views step through propensities, the Gillespie loop, grid sampling and ensemble statistics, and the statistics behind V1 and V2. Each code panel is cut from the current source and keeps its real line numbers. Numbers labeled as platform data are recomputed with the platform's own functions when the page is built and checked against `report/validation_summary.json`. Teaching examples are labeled as such and run in the browser. Use → and ← to step, 1–6 to open a view, H for the overview and F for full screen. After changing `stochsim/` or rerunning the validation, rebuild the page with `.venv/bin/python walkthrough/build.py`. Add `--check` to confirm that the page is up to date; `tests/test_walkthrough.py` checks the code panels against the source.
 
 ### Tested versions
 

@@ -9,7 +9,6 @@
   --mono: "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --base: 17px; --cap: 23px; --code: 15px; --top: 52px;
 }
-body.study { --base: 15px; --cap: 18px; --code: 13.5px; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body { font: var(--base)/1.45 var(--sans); color: var(--ink); background: #fff; }
@@ -28,11 +27,7 @@ code { font-family: var(--mono); font-size: .92em; background: var(--panel); bor
 #tabs button.on { background: var(--blue-soft); color: var(--blue-ink); font-weight: 600; }
 #tabs button.on b { color: var(--blue-ink); }
 #tabs .sep { width: 1px; background: var(--line); margin: 6px 6px; }
-.modes { display: flex; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
-.modes button { border: 0; background: #fff; padding: 6px 14px; font-size: 14px; color: var(--muted); }
-.modes button.on { background: var(--ink); color: #fff; }
 .keys { position: fixed; right: 12px; bottom: 6px; font-size: 12px; color: var(--faint); background: rgba(255,255,255,.85); padding: 2px 6px; border-radius: 4px; pointer-events: none; }
-body.study .keys { display: none; }
 
 /* Overview */
 .home { max-width: 1180px; margin: 0 auto; padding: 28px 24px 60px; }
@@ -44,7 +39,6 @@ body.study .keys { display: none; }
 .card:hover { border-color: var(--blue); box-shadow: 0 1px 6px rgba(26,115,232,.18); }
 .card .n { font: 600 13px var(--mono); color: var(--blue); }
 .card h3 { margin: 4px 0 2px; font-size: 19px; }
-.card .zh { color: var(--muted); font-size: 14px; }
 .card p { margin: 8px 0 0; font-size: 14.5px; color: var(--ink); }
 .home .legend { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; font-size: 14px; color: var(--muted); align-items: center; }
 
@@ -62,7 +56,6 @@ body.study .keys { display: none; }
 .titlerow .stepper { margin-left: auto; }
 .titlerow .n { font: 600 15px var(--mono); color: var(--blue); }
 .titlerow h1 { font-size: 24px; margin: 0; font-weight: 600; }
-.titlerow .zh { color: var(--muted); font-size: 16px; }
 .caption { font-size: var(--cap); line-height: 1.35; min-height: 2.7em; margin: 0; font-weight: 500; }
 .caption .k { color: var(--blue-ink); font-weight: 650; }
 .visual { position: relative; min-height: 200px; }
@@ -111,24 +104,6 @@ body.study .keys { display: none; }
 .py-k { color: #a142f4; } .py-s { color: #188038; } .py-c { color: #80868b; font-style: italic; }
 .py-n { color: #c5221f; } .py-f { color: #1967d2; } .py-b { color: #b06000; }
 
-/* Study notes */
-.notes { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 14px; }
-body.present .notes, body.present .study-only { display: none !important; }
-body.study .present-only { display: none !important; }
-.notes .bar { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
-.notes .bar h2 { font-size: 18px; margin: 0; }
-.notes details { border: 1px solid var(--line); border-radius: 10px; margin: 0 0 10px; background: #fff; }
-.notes details[open] { border-color: #aecbfa; }
-.notes summary { cursor: pointer; padding: 11px 16px; font-weight: 600; font-size: 16px; list-style: none; display: flex; gap: 10px; align-items: center; }
-.notes summary::-webkit-details-marker { display: none; }
-.notes summary::before { content: "▸"; color: var(--blue); transition: transform .15s; }
-.notes details[open] summary::before { transform: rotate(90deg); }
-.notes .body { padding: 0 18px 12px; font-size: 15.5px; line-height: 1.7; max-width: 980px; }
-.notes .body p { margin: 0 0 10px; }
-.notes .body ul, .notes .body ol { margin: 0 0 10px; padding-left: 1.4em; }
-.notes table { border-collapse: collapse; margin: 4px 0 12px; font-size: 14.5px; }
-.notes th, .notes td { border: 1px solid var(--line); padding: 5px 10px; text-align: left; vertical-align: top; }
-.notes th { background: var(--panel); }
 
 /* Shared visual pieces */
 .panel { border: 1px solid var(--line); border-radius: 10px; padding: 7px 11px; background: #fff; transition: border-color .2s, box-shadow .2s, opacity .2s; }
@@ -208,3 +183,59 @@ svg.plot { width: 100%; height: auto; display: block; }
 .gr-scroll thead th { position: sticky; top: 0; background: #fff; }
 .gr-vector { font-size: 18px; word-break: break-word; }
 .gr-matrix td, .gr-matrix th { padding: 3px 7px; }
+.badge.fail { background: var(--red-soft); color: var(--red-ink); }
+
+/* 01 Propensity */
+.p-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 10px; }
+.p-pic svg { max-height: 220px; }
+.p-picnote { font-size: 15px; min-height: 2.9em; }
+.p-kinds { width: 100%; }
+.p-kinds td { padding: 7px 8px; }
+.p-kinds tr.pick td { background: var(--yellow-soft); font-weight: 650; }
+.p-modelpanel { margin-top: 10px; }
+.p-model { width: 100%; }
+.p-model td { padding: 2px 8px; white-space: nowrap; }
+.p-form { color: var(--muted); font-size: 13.5px; }
+.p-a { font-weight: 650; }
+.p-barcell { width: 28%; }
+.p-bar { height: 10px; border-radius: 5px; transition: width .25s; }
+.p-total td { border-top: 2px solid var(--line); font-weight: 650; }
+.p-counts { display: inline-flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.p-counts input[type=range] { width: 110px; }
+
+/* 04 Poisson and 05 Bootstrap */
+.po-grid, .bs-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.po-side p, .bs-side p, .pm-side p { margin: 0 0 10px; }
+.po-read { width: 100%; font-size: 15px; }
+.po-read td { padding: 5px 8px; }
+.po-formula { font: 600 18px var(--mono); }
+.po-figure { width: 100%; border: 1px solid var(--line); border-radius: 8px; }
+.po-real { width: 100%; margin: 6px 0 10px; }
+.po-controls, .pm-controls { display: inline-flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.bs-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.bs-card { border: 1px solid var(--line); border-radius: 8px; padding: 5px 7px; transition: opacity .2s; }
+.bs-card.out { opacity: .35; }
+.bs-cardhead { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+.bs-mult { font: 700 13px var(--mono); padding: 0 6px; border-radius: 8px; }
+.bs-mult.m0 { background: #eceff1; color: var(--faint); }
+.bs-mult.m1 { background: var(--blue-soft); color: var(--blue-ink); }
+.bs-mult.m2, .bs-mult.m3 { background: var(--yellow-soft); color: var(--yellow-ink); }
+.bs-spark { width: 100%; height: auto; display: block; }
+.bs-val { font: 12.5px var(--mono); color: var(--muted); }
+
+/* 06 Permutation */
+.pm-main { margin-bottom: 8px; }
+.pm-teach { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.pm-cards { display: flex; flex-direction: column; gap: 10px; }
+.pm-row { display: flex; gap: 8px; align-items: stretch; }
+.pm-lab { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; text-align: center; }
+.pm-lab.p { color: var(--blue-ink); }
+.pm-lab.r { color: var(--muted); }
+.pm-card { flex: 1; border-radius: 10px; padding: 8px 10px; border: 2px solid; font-size: 15px; }
+.pm-card.p { border-color: var(--blue); background: var(--blue-soft); }
+.pm-card.r { border-color: #bdc1c6; background: var(--panel); }
+.pm-hists { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pm-table { width: 100%; font-size: 14.5px; }
+.pm-table td, .pm-table th { padding: 4px 8px; }
+.po-grid.single { grid-template-columns: 1fr; gap: 6px; }
+.po-grid.single .po-figure { max-height: 330px; width: auto; max-width: 100%; }

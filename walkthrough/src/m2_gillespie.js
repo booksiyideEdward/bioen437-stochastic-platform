@@ -1,7 +1,6 @@
 /* 02 · Gillespie loop: the real seed-437 run of the Section 2 model, replayed draw by draw. */
 WT.module({
   id: "gillespie", num: "02", title: "Gillespie loop", short: "Gillespie loop",
-  zh: "等待时间 · 两个随机数 · 选择反应",
   blurb: "The first firing of the real seed-437 run, one line of ssa.py at a time, then the remaining firings up to T.",
   badges: [["real", "Platform run · Section 2 model · seed 437 · T = 10"]],
   build(ctx) {

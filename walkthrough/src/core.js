@@ -232,51 +232,28 @@ function codePanel() {
   return { el, show };
 }
 
-/* ---------- Study notes (Chinese, from notes_zh.md) ---------- */
-function notesSection(moduleId) {
-  const cards = DATA.notes[moduleId] || [];
-  const toggle = h("button", { class: "btn", type: "button" }, "全部展开");
-  const wrap = h("section", { class: "notes" }, h("div", { class: "bar" }, h("h2", null, "学习笔记 Study notes"), toggle));
-  toggle.onclick = () => {
-    const open = toggle.textContent === "全部展开";
-    wrap.querySelectorAll("details").forEach((d) => { d.open = open; });
-    toggle.textContent = open ? "全部收起" : "全部展开";
-  };
-  if (!cards.length) wrap.append(h("p", { class: "muted" }, "笔记待补充。"));
-  for (const card of cards) wrap.append(h("details", null, h("summary", { html: card.title }), h("div", { class: "body", html: card.html })));
-  return wrap;
-}
-
 /* ---------- App: modules, steps, keyboard ---------- */
 const WT = (() => {
   const modules = [];
   const views = new Map();
   const main = document.getElementById("main");
   const tabs = document.getElementById("tabs");
-  let current = -1, step = 0, mode = "present", token = 0, home = null;
+  let current = -1, step = 0, token = 0, home = null;
 
   function module(def) { modules.push(def); }
   const alive = (t) => t === token;
-
-  function setMode(next) {
-    mode = next === "study" ? "study" : "present";
-    document.body.classList.toggle("study", mode === "study");
-    document.body.classList.toggle("present", mode === "present");
-    document.querySelectorAll(".modes button").forEach((b) => b.classList.toggle("on", b.dataset.mode === mode));
-    writeHash();
-  }
 
   function buildHome() {
     const group = (title, list) => [h("h2", null, title), h("div", { class: "cards" }, list.map((def) => {
       const i = modules.indexOf(def);
       return h("button", { class: "card", type: "button", onclick: () => go(i, 0) },
-        h("div", { class: "n" }, def.num), h("h3", null, def.title), h("div", { class: "zh" }, def.zh), h("p", null, def.blurb));
+        h("div", { class: "n" }, def.num), h("h3", null, def.title), h("p", null, def.blurb));
     }))];
     home = h("section", { class: "home" },
       h("h1", null, "Inside the stochastic simulation platform"),
       h("p", { class: "lead" }, "Six interactive views that sit beside the live platform. The code panel on the right of each view is cut from the repository source with its real line numbers. Press → to step, or 1–6 to open a view."),
-      group("Code walkthrough · 核心演示", modules.slice(0, 3)),
-      group("Validation walkthrough · 辅助解释与备用", modules.slice(3)),
+      group("Code walkthrough", modules.slice(0, 3)),
+      group("Validation walkthrough", modules.slice(3)),
       h("div", { class: "legend" }, "Labels:",
         h("span", { class: "badge real" }, "Platform data"), "recomputed with the platform's own functions when this page was built;",
         h("span", { class: "badge saved" }, "Saved result"), `from report/validation_summary.json (${DATA.validation_generated.slice(0, 10)});`,
@@ -293,14 +270,14 @@ const WT = (() => {
     const code = codePanel();
     const stage = h("div", { class: "stage" },
       h("div", { class: "titlerow" }, h("span", { class: "n" }, def.num), h("h1", null, def.title),
-        h("span", { class: "zh" }, def.zh), (def.badges || []).map(([kind, text]) => h("span", { class: `badge ${kind}` }, text)),
+        (def.badges || []).map(([kind, text]) => h("span", { class: `badge ${kind}` }, text)),
         h("div", { class: "stepper" },
           h("button", { class: "arrow", type: "button", title: "Previous step (←)", onclick: prev }, "◀"), dots,
           h("button", { class: "arrow", type: "button", title: "Next step (→)", onclick: next }, "▶"), count)),
       caption, visual, controls);
-    const root = h("section", { class: "module", "data-id": def.id }, stage, code.el, notesSection(def.id));
+    const root = h("section", { class: "module", "data-id": def.id }, stage, code.el);
     main.append(root);
-    const ctx = { visual, controls, caption, alive, mode: () => mode, cancel: () => ++token };
+    const ctx = { visual, controls, caption, alive, cancel: () => ++token };
     const api = def.build(ctx);
     const view = { def, root, api, caption, dots, count, code };
     api.steps.forEach((_, i) => dots.append(h("button", { type: "button", title: `Step ${i + 1}`, onclick: () => { step = i; render(true); } })));
@@ -354,12 +331,11 @@ const WT = (() => {
 
   function writeHash() {
     const id = current < 0 ? "home" : `${modules[current].id}/${step + 1}`;
-    const hash = `#${id}${mode === "study" ? "/study" : ""}`;
+    const hash = `#${id}`;
     if (location.hash !== hash) history.replaceState(null, "", hash);
   }
   function readHash() {
-    const [id, n, m] = location.hash.slice(1).split("/");
-    setMode(m === "study" || n === "study" ? "study" : "present");
+    const [id, n] = location.hash.slice(1).split("/");
     const index = modules.findIndex((def) => def.id === id);
     go(index, index < 0 ? 0 : Math.max(0, (parseInt(n, 10) || 1) - 1));
   }
@@ -375,7 +351,6 @@ const WT = (() => {
     else if (key === "End" && current >= 0) { step = views.get(modules[current].id).api.steps.length - 1; render(false); }
     else if (/^[1-9]$/.test(key) && +key <= modules.length) go(+key - 1, 0);
     else if (key === "h" || key === "0" || key === "Escape") go(-1);
-    else if (key === "s") { setMode(mode === "study" ? "present" : "study"); }
     else if (key === "f") { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); }
   }
 
@@ -386,7 +361,6 @@ const WT = (() => {
         h("b", null, def.num), def.short || def.title));
     });
     document.getElementById("home").onclick = () => go(-1);
-    document.querySelectorAll(".modes button").forEach((b) => { b.onclick = () => setMode(b.dataset.mode); });
     document.addEventListener("keydown", onKey);
     // Keep keyboard control on the page after a click on a button.
     document.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setTimeout(() => b.blur(), 0); });
@@ -394,7 +368,7 @@ const WT = (() => {
     readHash();
   }
 
-  return { module, start, alive, mode: () => mode };
+  return { module, start, alive };
 })();
 
 /* Run fn(progress) for ms milliseconds unless the step changes. Resolves true when finished. */

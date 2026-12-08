@@ -1,7 +1,6 @@
 /* 03 · Grid & Ensemble: last-firing sampling with searchsorted, the run × time matrix, mean and SD. */
 WT.module({
   id: "grid", num: "03", title: "Grid & Ensemble", short: "Grid & Ensemble",
-  zh: "时间网格 · 对齐 · 均值与 SD",
   blurb: "Read every run at common grid times with searchsorted, line the runs up as a matrix, then take the mean and sample SD down each column.",
   badges: [["real", "Platform runs · seed 437"]],
   build(ctx) {
