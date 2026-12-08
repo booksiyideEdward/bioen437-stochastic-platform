@@ -12,7 +12,7 @@
 | 不同轨迹怎样在同一时刻比较 | `stochsim/grid.py` 的 `make_grid`、`sample_on_grid` 和 `stochsim/ensemble.py` 的 `run_ensemble` |
 | 图、CSV、随机种子和 Antimony 怎样交给用户 | `stochsim/plotting.py`、`stochsim/export.py` 和界面入口 `app.py` |
 | 验证用的计算和数据 | `stochsim/validation.py` 同时供界面和 `scripts/run_validation.py` 调用。整条轨迹的置换检验在 `stochsim/permutation.py` 中。 |
-| 演示第二段用的交互讲解页 | `walkthrough/index.html` 可以离线打开。它由 `walkthrough/build.py` 从当前源代码和 `report/validation_summary.json` 生成；源代码改动后，必须重新生成这个页面。 |
+| 演示第二段用的交互讲解页 | `walkthrough/index.html` 可以离线打开。它由 `walkthrough/build.py` 从当前源代码和 `report/validation_summary.json` 生成；源代码或验证摘要改动后，都必须重新生成这个页面。 |
 | 独立比较和原始证据 | `validation/tellurium_reference.py` 只用导出的模型生成参考数据。`validation/propensity_check.py` 在相同状态下比较本平台与 Tellurium 的倾向函数值。`tests/` 里有手算测试和回归测试。`report/validation_summary.json` 保存本次结果，`docs/DECISIONS.md` 记录判据在何时、因何改变。 |
 
 ## 指着 ssa.py 讲一条轨迹
@@ -116,7 +116,7 @@
 | 0:00–0:35 | **Model → Check model**，指出 Species 表里的 X 和 Reactions 表里的 J3，再点 **Download Antimony**。 | “X 是固定物种。J3 需要两个 A 分子配成一对，按无序对计数，所以公式除以二。下载的模型可以直接交给 Tellurium。” |
 | 0:35–1:15 | **Run → Single run**，把 **End time (T)** 设为 10，**Random seed** 填 437。点 **Run simulation → Results**，再点 **Download CSV**。 | “每段水平线是一段等待，反应发生时计数才跳变。CSV 逐行记录实际的反应时刻。” |
 | 1:15–1:55 | 回到 **Run → Ensemble**，保持 T 和种子不变，把 **Number of runs (N)** 设为 200、**Grid spacing (dt)** 设为 1、**Individual runs to overlay** 设为 3。点 **Run simulation → Results**。 | “每条轨迹的反应时刻各不相同。在每个采样时刻，取该时刻或之前最后一次反应后的计数，再跨轨迹求均值和样本 SD。” |
-| 1:55–3:00 | 打开 **Validation**，依次展开已经运行好的 V1、V2、V3。**Additional checks** 里的 V2b 和解析器检查保持折叠。 | V1：“终点计数应服从 Poisson 分布，所以方差应等于均值，这是一个必要条件。两个终点的方差/均值分别是 0.9884 和 1.0081，95% 区间都包含 1。” V2：“平台和 Tellurium 各跑 500 条轨迹。以整条轨迹为单位打乱两组标签，检验均值和 SD 的差异：p_M = 0.0696，p_S = 0.8505，都不小于 0.01，没有检测到超出抽样波动的差异，判为 PASS。” V3：“用同一个种子重放时，反应时刻、计数和 CSV 指纹完全相同；换一个种子，轨迹就会改变。” |
+| 1:55–3:00 | 打开 **Validation**，依次展开已经运行好的 V1、V2、V3。**Additional checks** 里的 V2b 和解析器检查保持折叠。 | V1：“终点计数应服从 Poisson 分布，所以方差应等于均值，这是一个必要条件。两个终点的方差/均值分别是 0.9884 和 1.0081，这两个比值的 95% 区间都包含 1。” V2：“平台和 Tellurium 各跑 500 条轨迹。以整条轨迹为单位打乱两组标签，检验均值和 SD 的差异：p_M = 0.0696，p_S = 0.8505，都不小于 0.01，没有检测到超出抽样波动的差异，判为 PASS。” V3：“用同一个种子重放时，反应时刻、计数和 CSV 指纹完全相同；换一个种子，轨迹就会改变。” |
 
 **第二段：交互讲解页，约 2 分钟。** 切到讲解页窗口。右侧是真实的源代码和行号，高亮的行随步骤移动。
 
