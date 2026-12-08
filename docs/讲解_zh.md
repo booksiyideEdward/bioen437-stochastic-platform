@@ -12,6 +12,7 @@
 | 不同轨迹怎样在同一时刻比较 | `stochsim/grid.py` 的 `make_grid`、`sample_on_grid` 和 `stochsim/ensemble.py` 的 `run_ensemble` |
 | 图、CSV、随机种子和 Antimony 怎样交给用户 | `stochsim/plotting.py`、`stochsim/export.py` 和界面入口 `app.py` |
 | 验证用的计算和数据 | `stochsim/validation.py` 同时供界面和 `scripts/run_validation.py` 调用。整条轨迹的置换检验在 `stochsim/permutation.py` 中。 |
+| 演示第二段用的交互讲解页 | `walkthrough/index.html` 可以离线打开。它由 `walkthrough/build.py` 从当前源代码和 `report/validation_summary.json` 生成；源代码改动后，必须重新生成这个页面。 |
 | 独立比较和原始证据 | `validation/tellurium_reference.py` 只用导出的模型生成参考数据。`validation/propensity_check.py` 在相同状态下比较本平台与 Tellurium 的倾向函数值。`tests/` 里有手算测试和回归测试。`report/validation_summary.json` 保存本次结果，`docs/DECISIONS.md` 记录判据在何时、因何改变。 |
 
 ## 指着 ssa.py 讲一条轨迹
@@ -106,16 +107,25 @@
 
 ## 五分钟演示
 
-提前启动应用，并在编辑器里打开本项目的 `stochsim/ssa.py` 和 `stochsim/grid.py`。正式演示从已加载的默认模型开始。
+**开场前准备，不计入五分钟。** 双击 `bio437/present_platform.command`，它会启动平台，并打开两个独立的 Chrome 窗口：平台和交互讲解页，两个窗口之间用 Cmd+\` 切换。在平台窗口里，先在 **Validation** 中依次运行 V1、V2、V3，每项只需几秒钟。结果保存在当前会话里，切换标签页也不会丢失，但不要刷新页面。启动器会让讲解页直接停在 02 Gillespie loop 的第 1 步。
+
+**第一段：真实平台，约 3 分钟。**
 
 | 时间 | 当场操作 | 同时说明 |
 | --- | --- | --- |
 | 0:00–0:35 | **Model → Check model**，指出 Species 表里的 X 和 Reactions 表里的 J3，再点 **Download Antimony**。 | “X 是固定物种。J3 需要两个 A 分子配成一对，按无序对计数，所以公式除以二。下载的模型可以直接交给 Tellurium。” |
-| 0:35–1:20 | **Run → Single run**，把 **End time (T)** 设为 10，**Random seed** 填 437。点 **Run simulation → Results**。在 **Species to plot** 中移除 B、C，只留 A、D，再点 **Download CSV**。 | “每段水平线是一段等待，反应发生时计数才跳变。CSV 逐行记录实际的反应时刻。” |
-| 1:20–2:10 | 回到 **Run → Ensemble**，保持 T 和种子不变，把 **Number of runs (N)** 设为 200、**Grid spacing (dt)** 设为 1、**Individual runs to overlay** 设为 3。点 **Run simulation → Results**，指出均值线、色带和细阶梯线，再点 **Download settings**。 | “每条轨迹的反应时刻各不相同。在每个采样时刻，取该时刻或之前最后一次反应后的计数，再跨轨迹求均值和样本 SD。” |
-| 2:10–3:00 | 切到 `ssa.py` 第 68、78、93、103 行，再指 `grid.py` 末尾的 `side="right"`。 | 手算：“两条反应的倾向函数值是 2 和 3，a₀ = 5。u₁ = e⁻¹ 时等待 0.2；u₂ = 0.6 时 q = 3，落在第二条的区间，所以选第二条。”再讲网格例子：“t = 0、0.5、1.0 三个采样时刻分别读到 5、6、4。” |
-| 3:00–4:20 | 返回 **Validation → V2b · Section 2 agreement → Run**。等待时说明：置换检验的单位是整条轨迹，不是单个时间点。完成后指出 **PASS**、两个 p 值、峰值位置和 z 曲线。 | “我先定好规则，再生成新数据。p_M 是 0.6049，p_S 是 0.6654。把二聚反应的速率常数 k3 故意翻倍，p_M 就降到 0.0001。” |
-| 4:20–5:00 | 展开 **V3 · Seed reproducibility → Run**，指出同种子重放得到的轨迹和换种子后的轨迹。最后回到 **Model → Load an example → Broken example · missing parameter → Check model**，指给老师看第 2 行。 | “用同一个种子可以精确重放整条轨迹。模型写错时，检查会指出原文件的行号；改正并重新检查后才能运行。” |
+| 0:35–1:15 | **Run → Single run**，把 **End time (T)** 设为 10，**Random seed** 填 437。点 **Run simulation → Results**，再点 **Download CSV**。 | “每段水平线是一段等待，反应发生时计数才跳变。CSV 逐行记录实际的反应时刻。” |
+| 1:15–1:55 | 回到 **Run → Ensemble**，保持 T 和种子不变，把 **Number of runs (N)** 设为 200、**Grid spacing (dt)** 设为 1、**Individual runs to overlay** 设为 3。点 **Run simulation → Results**。 | “每条轨迹的反应时刻各不相同。在每个采样时刻，取该时刻或之前最后一次反应后的计数，再跨轨迹求均值和样本 SD。” |
+| 1:55–3:00 | 打开 **Validation**，依次展开已经运行好的 V1、V2、V3。**Additional checks** 里的 V2b 和解析器检查保持折叠。 | V1：“终点计数应服从 Poisson 分布，所以方差应等于均值，这是一个必要条件。两个终点的方差/均值分别是 0.9884 和 1.0081，95% 区间都包含 1。” V2：“平台和 Tellurium 各跑 500 条轨迹。以整条轨迹为单位打乱两组标签，检验均值和 SD 的差异：p_M = 0.0696，p_S = 0.8505，都不小于 0.01，没有检测到超出抽样波动的差异，判为 PASS。” V3：“用同一个种子重放时，反应时刻、计数和 CSV 指纹完全相同；换一个种子，轨迹就会改变。” |
+
+**第二段：交互讲解页，约 2 分钟。** 切到讲解页窗口。右侧是真实的源代码和行号，高亮的行随步骤移动。
+
+| 时间 | 当场操作 | 同时说明 |
+| --- | --- | --- |
+| 3:00–4:05 | 在 **02 Gillespie loop** 中按 → 键，从第 1 步走到第 9 步；第 9 步会自动播放其余的全部反应。 | “这是刚才用种子 437 运行的那条轨迹的第一步。六个倾向函数值相加得 a₀ = 11.475。由 u₁ = 0.752 算得等待时间为 0.0248；q = u₂·a₀ = 9.046，倾向函数的累计和在 J4 处第一次超过 q，所以选中 J4，A 从 100 变为 101。” |
+| 4:05–5:00 | 按 3 进入 **03 Grid & Ensemble**，走到第 3、4 步，再到第 7 步。 | “`searchsorted(..., side="right") - 1` 取每个网格时刻之前最后一次反应后的状态；反应恰好落在网格时刻时，取反应后的值。对每一列，也就是同一时刻的所有轨迹，求均值和样本 SD，画出来就是平台图里的均值线和色带。” |
+
+**备用。** 老师追问 V1 或 V2 的统计方法时，在讲解页按 4、5、6，分别打开 04 Poisson（方差等于均值）、05 Bootstrap（有放回重抽样估计 SD 的标准误）和 06 Permutation（打乱标签、零分布和 p 值）。04 的第 1–4 步和 05、06 的教学例子是浏览器里的教学模拟，页面上都有标注；真实数据来自平台运行结果和保存的验证摘要。
 
 ## 教师追问与口头短答
 
@@ -135,6 +145,7 @@
 14. **为什么 SD z 曲线的最高点可以和 S 的峰值位置不同？** SD z 曲线的分母，来自每组内部对整条轨迹的有放回 bootstrap；检验统计量 S 用合并两组轨迹估计的 SE₀，所有置换分组共用这个分母。分母不同，峰值位置就可能不同。
 15. **为什么在 k1 阳性对照里，p_S 仍然很大？** 改变速率常数对均值和离散程度的影响可以不同。这次两组均值差异大，p_M = 0.0001，已经达到预先规定的标准。
 16. **为什么不把两种模拟器的轨迹逐条对比？** 两种实现的随机数序列可能不同，逐条对比没有意义。V2 比较的是两组轨迹分布的部分统计特征，例如均值和 SD；逐事件的精确重放属于 V3，要求应用、模型、设置、种子和版本都相同。
+17. **为什么结果图和 CSV 里没有 X？** X 是固定物种，每条轨迹里都等于初始值 10：各时刻的均值为 10，SD 为 0，没有新的信息。CSV 的物种列只包含浮动物种；如果现在给 CSV 加上 X 列，V3 记录的 CSV 指纹（SHA-256）就会改变，验证摘要和报告里的指纹都要重新生成。X 可以在模型表和导出的 Antimony 中查看。
 
 ## 适用范围与局限
 
