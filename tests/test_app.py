@@ -90,6 +90,11 @@ def test_each_broken_example_shows_its_lines_text_and_hints():
 
 def test_validation_tab_runs_a_live_check():
     app = start_app()
+    # V1–V3 come first; the extra evidence is folded into one expander.
+    assert [e.label for e in app.tabs[3].expander] == [
+        "V1 · Steady-state spread", "V2 · Agreement with Tellurium",
+        "V3 · Seed reproducibility", "Additional checks · V2b and parser",
+    ]
     assert len([c for c in app.caption if "Included reference generated" in c.value]) == 2
     app.button(key="check_parser").click().run()
     assert not app.exception and not app.error

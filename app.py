@@ -59,6 +59,8 @@ CHECKS = {
                "to the expected line for a missing rate, a negative count and a reaction "
                "with too many reactants."),
 }
+CORE_CHECKS = ("v1", "v2", "v3")    # Required by the course
+EXTRA_CHECKS = ("v2b", "parser")    # Additional evidence, folded away by default
 
 
 def load_example():
@@ -328,61 +330,74 @@ def reference_date(timestamp):
 
 
 def validation_tab():
-    state = st.session_state
     st.subheader("Validation checks")
     st.write("Run a check to see its measurements and download its figure. These checks use their own fixed models and seeds.")
-    for name, (title, explanation) in CHECKS.items():
-        with st.expander(title):
-            st.write(explanation)
-            reference = None
-            ready = True
-            result_key = f"validation_{name}"
-            if name in ("v2", "v2b"):
-                reference = st.file_uploader(
-                    "Use a newer Tellurium reference", type=["npz"], key=f"reference_{name}",
-                    help="Upload the matching .npz bundle written by validation/tellurium_reference.py. "
-                         "Leave empty to use the reference included with the platform.")
-                # Check each upload once. Replacing it invalidates the previous comparison.
-                file_id = reference.file_id if reference is not None else "included"
-                info_key = f"reference_info_{name}"
-                if state.get(info_key, (None,))[0] != file_id:
-                    state.pop(result_key, None)
-                    try:
-                        info = reference_info(name, reference)
-                        state[info_key] = (file_id, info, None)
-                    except (ValueError, OSError) as exc:
-                        state[info_key] = (file_id, None, str(exc))
-                _, info, error = state[info_key]
-                if error:
-                    ready = False
-                    st.error(f"Reference could not be used. {error}")
-                else:
-                    source = "Uploaded" if reference is not None else "Included"
-                    st.caption(f"{source} reference generated {reference_date(info['date'])} · Tellurium "
-                               f"{info['tellurium_version']} · RoadRunner {info['roadrunner_version']}")
-            if st.button("Run", key=f"check_{name}", disabled=not ready,
-                         help=f"Run {title} with its specified settings."):
-                state.pop(result_key, None)
-                bar, update = progress_display("Checking", "steps")
-                try:
-                    outcome = run_check(name, reference=reference, progress=update)
-                    state[result_key] = (outcome.summary, outcome.lines, figure_png(outcome.figure))
-                except (ValueError, OSError, OverflowError) as exc:
-                    st.error(f"Check could not finish. {exc}")
-                finally:
-                    bar.empty()
-            if result_key in state:
-                summary, lines, png = state[result_key]
-                passed = summary["passed"]
-                (st.success if passed else st.error)("PASS" if passed else "FAIL")
-                if name in ("v2", "v2b"):
-                    comparison_tables(summary)
-                else:
-                    for line in lines:
-                        st.text(line)
-                st.image(png, width="stretch")
-                st.download_button("Download check figure", png, f"{name}.png", "image/png",
-                                   on_click="ignore", key=f"png_{name}")
+    for name in CORE_CHECKS:
+        with st.expander(CHECKS[name][0]):
+            validation_check(name)
+    # Streamlit cannot nest expanders, so each extra check sits in a bordered box.
+    with st.expander("Additional checks · V2b and parser"):
+        st.caption("Extra evidence beyond V1–V3: the six-reaction Section 2 model against Tellurium, "
+                   "and line-numbered errors for broken models.")
+        for name in EXTRA_CHECKS:
+            with st.container(border=True):
+                st.markdown(f"**{CHECKS[name][0]}**")
+                validation_check(name)
+
+
+def validation_check(name):
+    state = st.session_state
+    title, explanation = CHECKS[name]
+    st.write(explanation)
+    reference = None
+    ready = True
+    result_key = f"validation_{name}"
+    if name in ("v2", "v2b"):
+        reference = st.file_uploader(
+            "Use a newer Tellurium reference", type=["npz"], key=f"reference_{name}",
+            help="Upload the matching .npz bundle written by validation/tellurium_reference.py. "
+                 "Leave empty to use the reference included with the platform.")
+        # Check each upload once. Replacing it invalidates the previous comparison.
+        file_id = reference.file_id if reference is not None else "included"
+        info_key = f"reference_info_{name}"
+        if state.get(info_key, (None,))[0] != file_id:
+            state.pop(result_key, None)
+            try:
+                info = reference_info(name, reference)
+                state[info_key] = (file_id, info, None)
+            except (ValueError, OSError) as exc:
+                state[info_key] = (file_id, None, str(exc))
+        _, info, error = state[info_key]
+        if error:
+            ready = False
+            st.error(f"Reference could not be used. {error}")
+        else:
+            source = "Uploaded" if reference is not None else "Included"
+            st.caption(f"{source} reference generated {reference_date(info['date'])} · Tellurium "
+                       f"{info['tellurium_version']} · RoadRunner {info['roadrunner_version']}")
+    if st.button("Run", key=f"check_{name}", disabled=not ready,
+                 help=f"Run {title} with its specified settings."):
+        state.pop(result_key, None)
+        bar, update = progress_display("Checking", "steps")
+        try:
+            outcome = run_check(name, reference=reference, progress=update)
+            state[result_key] = (outcome.summary, outcome.lines, figure_png(outcome.figure))
+        except (ValueError, OSError, OverflowError) as exc:
+            st.error(f"Check could not finish. {exc}")
+        finally:
+            bar.empty()
+    if result_key in state:
+        summary, lines, png = state[result_key]
+        passed = summary["passed"]
+        (st.success if passed else st.error)("PASS" if passed else "FAIL")
+        if name in ("v2", "v2b"):
+            comparison_tables(summary)
+        else:
+            for line in lines:
+                st.text(line)
+        st.image(png, width="stretch")
+        st.download_button("Download check figure", png, f"{name}.png", "image/png",
+                           on_click="ignore", key=f"png_{name}")
 
 
 def help_tab():
