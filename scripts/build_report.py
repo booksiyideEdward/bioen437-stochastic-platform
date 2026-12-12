@@ -101,6 +101,7 @@ def pages(summary):
     p1 = [
         ("h1", "Stochastic simulation of biochemical reaction networks"),
         ("byline", "Zhongwei Huang, BIOEN 437"),
+        ("codelink", "https://github.com/booksiyideEdward/bioen437-stochastic-platform"),
         ("h2", "Overview and how to run"),
         ("p", "How much can molecule counts differ between cells that start with the same reactants? "
          "This local browser application lets a biologist follow one reaction history or measure the spread "
@@ -215,7 +216,9 @@ STYLE = """
 body { margin: 0; font: 10.5pt/1.36 'Helvetica Neue', Arial, sans-serif; color: #182a31; }
 h1, h2, h3, p, figure { margin: 0; }
 h1 { font: bold 27pt/1.1 Georgia, serif; max-width: 6.9in; margin: 0 0 6pt; color: #193b45; }
-.byline { color: #43575c; margin: 0 0 14pt; font-weight: bold; }
+.byline { color: #43575c; margin: 0 0 3pt; font-weight: bold; }
+.codelink { color: #43575c; margin: 0 0 14pt; }
+.codelink a { color: #1f5f99; text-decoration: none; }
 h2 { font: bold 16pt/1.15 Georgia, serif; color: #184e5b; margin: 12pt 0 4pt; }
 h3 { font-size: 11pt; color: #244a54; margin: 9pt 0 3pt; }
 section > :first-child { margin-top: 0; }
@@ -255,6 +258,9 @@ def render(block):
                 f'{escape(title)}.</strong> {escape(caption)}</figcaption></figure>')
     if kind == "byline":
         return value, f'<p class="byline">{escape(value)}</p>'
+    if kind == "codelink":
+        return (f"Code: <{value}>",
+                f'<p class="codelink">Code: <a href="{escape(value)}">{escape(value)}</a></p>')
     prefix = {"h1": "# ", "h2": "## ", "h3": "### ", "p": ""}[kind]
     return prefix + value, f"<{kind}>{escape(value)}</{kind}>"
 

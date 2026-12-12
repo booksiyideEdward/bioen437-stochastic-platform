@@ -2,6 +2,8 @@
 
 Zhongwei Huang, BIOEN 437
 
+Code: <https://github.com/booksiyideEdward/bioen437-stochastic-platform>
+
 ## Overview and how to run
 
 How much can molecule counts differ between cells that start with the same reactants? This local browser application lets a biologist follow one reaction history or measure the spread across independent histories.

@@ -5,7 +5,9 @@
 body { margin: 0; font: 10.5pt/1.36 'Helvetica Neue', Arial, sans-serif; color: #182a31; }
 h1, h2, h3, p, figure { margin: 0; }
 h1 { font: bold 27pt/1.1 Georgia, serif; max-width: 6.9in; margin: 0 0 6pt; color: #193b45; }
-.byline { color: #43575c; margin: 0 0 14pt; font-weight: bold; }
+.byline { color: #43575c; margin: 0 0 3pt; font-weight: bold; }
+.codelink { color: #43575c; margin: 0 0 14pt; }
+.codelink a { color: #1f5f99; text-decoration: none; }
 h2 { font: bold 16pt/1.15 Georgia, serif; color: #184e5b; margin: 12pt 0 4pt; }
 h3 { font-size: 11pt; color: #244a54; margin: 9pt 0 3pt; }
 section > :first-child { margin-top: 0; }
@@ -27,6 +29,7 @@ figcaption strong { color: #184e5b; }
 <section>
 <h1>Stochastic simulation of biochemical reaction networks</h1>
 <p class="byline">Zhongwei Huang, BIOEN 437</p>
+<p class="codelink">Code: <a href="https://github.com/booksiyideEdward/bioen437-stochastic-platform">https://github.com/booksiyideEdward/bioen437-stochastic-platform</a></p>
 <h2>Overview and how to run</h2>
 <p>How much can molecule counts differ between cells that start with the same reactants? This local browser application lets a biologist follow one reaction history or measure the spread across independent histories.</p>
 <p>Install Python 3.11. Open run_platform.command on macOS, run_platform.bat on Windows, or ./run_platform.sh on Linux. The first launch needs internet access for the app packages. In Model, click Check model on the preloaded example. In Run, choose Single run or Ensemble and click Run simulation. Open Results to inspect or download the completed experiment.</p>
